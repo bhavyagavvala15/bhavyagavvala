@@ -1,0 +1,325 @@
+{% extends "base.html" %}
+{% block title %}Select Seats — {{ movie.title }} | Movie Magic{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="seat-page-header">
+    <div style="display:flex; align-items:center; gap:16px;">
+      <img src="{{ movie.poster_url }}" alt="{{ movie.title }}" style="width:52px; aspect-ratio:2/3; object-fit:cover; border-radius:8px;" />
+      <div>
+        <h1 style="font-size:1.35rem;">{{ movie.title }}</h1>
+        <div style="font-size:0.86rem; color:var(--text-secondary);">
+          {{ show.theatre_name }}, {{ show.city }} &bull; {{ show.screen_name }} &bull; {{ show.show_date }} at <strong>{{ show.show_time }}</strong>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <span class="badge badge-cyan">{{ show.format }}</span>
+      <span class="badge badge-dark">{{ show.language }}</span>
+      <a href="{{ url_for('movie_detail_page', movie_id=movie.movie_id) }}" class="btn btn-secondary btn-sm">Change Show</a>
+    </div>
+  </div>
+
+  <div class="seat-layout-grid">
+    <!-- Interactive Seat Map -->
+    <div class="seat-map-card">
+      <div class="screen-wrapper">
+        <div class="screen-arc"></div>
+        <div class="screen-label">All eyes this way &bull; Curved Cinema Screen</div>
+      </div>
+
+      <div id="seat-map-container" class="seat-rows">
+        <div style="text-align:center; padding:36px; color:var(--text-secondary);">Loading live seat availability...</div>
+      </div>
+
+      <div class="seat-legend">
+        <div class="legend-item"><span class="legend-box"></span> Silver ({{ '₹' ~ show.seat_prices.regular }})</div>
+        <div class="legend-item"><span class="legend-box exec"></span> Gold ({{ '₹' ~ show.seat_prices.executive }})</div>
+        <div class="legend-item"><span class="legend-box vip"></span> Platinum Recliner ({{ '₹' ~ show.seat_prices.vip }})</div>
+        <div class="legend-item"><span class="legend-box selected"></span> Selected</div>
+        <div class="legend-item"><span class="legend-box booked"></span> Sold</div>
+      </div>
+    </div>
+
+    <!-- Booking Summary Sidebar -->
+    <aside class="summary-card">
+      <h3>Booking Summary</h3>
+      <div style="font-size:0.82rem; color:var(--text-muted); margin-bottom:6px;">
+        Selected Seats (max {{ max_seats }})
+      </div>
+      <div id="selected-seats-pills" class="summary-seats-pills">
+        <span style="font-size:0.85rem; color:var(--text-muted);">Tap seats on the map to select.</span>
+      </div>
+
+      <div class="summary-line">
+        <span>Ticket Subtotal</span>
+        <strong id="sum-subtotal">₹0</strong>
+      </div>
+      <div class="summary-line">
+        <span>Convenience Fee (₹{{ convenience_fee_per_seat }} × <span id="sum-qty">0</span>)</span>
+        <span id="sum-fee">₹0</span>
+      </div>
+      <div class="summary-line discount" id="sum-discount-row" style="display:none;">
+        <span>Promo Discount (<span id="sum-promo-name"></span>)</span>
+        <span id="sum-discount">-₹0</span>
+      </div>
+
+      <div class="summary-total">
+        <span>Total Payable</span>
+        <span id="sum-total">₹0</span>
+      </div>
+
+      <!-- Promo Code -->
+      <div class="promo-input-row">
+        <input id="promo-input" type="text" class="form-control" placeholder="Promo code (e.g. MAGIC20)" style="text-transform:uppercase;" />
+        <button id="apply-promo-btn" type="button" class="btn btn-secondary btn-sm">Apply</button>
+      </div>
+      <div id="promo-msg" class="promo-msg"></div>
+
+      <!-- Contact & Payment -->
+      {% if app_user %}
+        <div class="form-group" style="margin-bottom:10px;">
+          <label for="booking-email">SNS Confirmation Email</label>
+          <input id="booking-email" type="email" class="form-control" value="{{ app_user.email }}" required />
+        </div>
+        <div class="form-group" style="margin-bottom:10px;">
+          <label for="booking-phone">Mobile Number (optional)</label>
+          <input id="booking-phone" type="tel" class="form-control" value="{{ app_user.phone }}" placeholder="+91 98XXX XXXXX" />
+        </div>
+        <div class="form-group" style="margin-bottom:16px;">
+          <label for="payment-method">Payment Method</label>
+          <select id="payment-method" class="form-control">
+            <option value="UPI">UPI (GPay / PhonePe / Paytm)</option>
+            <option value="Credit / Debit Card">Credit / Debit Card</option>
+            <option value="Net Banking">Net Banking</option>
+            <option value="Movie Magic Wallet">Movie Magic Wallet</option>
+          </select>
+        </div>
+        <button id="confirm-booking-btn" type="button" class="btn btn-primary btn-lg btn-block" disabled>
+          Select Seats to Book
+        </button>
+      {% else %}
+        <div style="background:rgba(245,185,66,0.1); border:1px solid rgba(245,185,66,0.3); border-radius:var(--radius-md); padding:12px; font-size:0.84rem; color:var(--text-secondary); margin-bottom:12px;">
+          Sign in to lock your seats and receive your instant confirmation email via SNS.
+        </div>
+        <a href="{{ url_for('login_page', next=request.path) }}" class="btn btn-primary btn-lg btn-block">
+          Sign In to Confirm Booking
+        </a>
+      {% endif %}
+
+      <div style="margin-top:12px; font-size:0.75rem; color:var(--text-muted); text-align:center;">
+        Demo codes: <strong>MAGIC20</strong> &bull; <strong>FIRST100</strong> &bull; <strong>WEEKEND50</strong>
+      </div>
+    </aside>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const SHOW_ID = {{ show.show_id | tojson }};
+const MAX_SEATS = {{ max_seats | tojson }};
+const FEE_PER_SEAT = {{ convenience_fee_per_seat | tojson }};
+const IS_LOGGED_IN = {{ (app_user is not none) | tojson }};
+
+const selectedSeats = new Map(); // code -> { code, tier_label, price }
+let appliedPromo = null;
+
+function updateSummary() {
+  const pillsEl = document.getElementById("selected-seats-pills");
+  const subtotalEl = document.getElementById("sum-subtotal");
+  const qtyEl = document.getElementById("sum-qty");
+  const feeEl = document.getElementById("sum-fee");
+  const discRow = document.getElementById("sum-discount-row");
+  const discEl = document.getElementById("sum-discount");
+  const promoNameEl = document.getElementById("sum-promo-name");
+  const totalEl = document.getElementById("sum-total");
+  const bookBtn = document.getElementById("confirm-booking-btn");
+
+  const list = Array.from(selectedSeats.values()).sort((a, b) => a.code.localeCompare(b.code));
+  if (!list.length) {
+    pillsEl.innerHTML = `<span style="font-size:0.85rem; color:var(--text-muted);">Tap seats on the map to select.</span>`;
+    appliedPromo = null;
+    document.getElementById("promo-msg").textContent = "";
+  } else {
+    pillsEl.innerHTML = list.map(s => `<span class="badge badge-crimson">${MovieMagic.esc(s.code)} • ₹${s.price}</span>`).join("");
+  }
+
+  const subtotal = list.reduce((acc, s) => acc + s.price, 0);
+  const fee = list.length * FEE_PER_SEAT;
+  const discount = appliedPromo ? appliedPromo.discount : 0;
+  const total = Math.max(0, subtotal + fee - discount);
+
+  qtyEl.textContent = list.length;
+  subtotalEl.textContent = MovieMagic.inr(subtotal);
+  feeEl.textContent = MovieMagic.inr(fee);
+  totalEl.textContent = MovieMagic.inr(total);
+
+  if (appliedPromo && discount > 0) {
+    discRow.style.display = "flex";
+    promoNameEl.textContent = appliedPromo.code;
+    discEl.textContent = "-" + MovieMagic.inr(discount);
+  } else {
+    discRow.style.display = "none";
+  }
+
+  if (bookBtn) {
+    bookBtn.disabled = list.length === 0;
+    bookBtn.textContent = list.length === 0 ? "Select Seats to Book" : `Pay ${MovieMagic.inr(total)} & Confirm Tickets`;
+  }
+}
+
+async function loadSeats() {
+  const container = document.getElementById("seat-map-container");
+  try {
+    const data = await MovieMagic.api(`/api/shows/${SHOW_ID}/seats`);
+    const layout = data.layout || [];
+    let lastTier = "";
+    let html = "";
+    for (const row of layout) {
+      if (row.tier !== lastTier) {
+        lastTier = row.tier;
+        html += `<div class="tier-divider ${MovieMagic.esc(row.tier)}">
+          <span>${MovieMagic.esc(row.label)}</span>
+          <span>${MovieMagic.inr(row.price)} per seat</span>
+        </div>`;
+      }
+      const left = row.seats.slice(0, 2);
+      const mid = row.seats.slice(2, 8);
+      const right = row.seats.slice(8, 10);
+
+      const renderSeat = (s) => `
+        <button type="button"
+          class="seat-btn tier-${MovieMagic.esc(s.tier)} ${s.booked ? "booked" : ""} ${selectedSeats.has(s.code) ? "selected" : ""}"
+          data-code="${MovieMagic.esc(s.code)}"
+          data-price="${s.price}"
+          data-tier="${MovieMagic.esc(s.tier_label)}"
+          ${s.booked ? "disabled" : ""}
+          title="${MovieMagic.esc(s.code)} • ${MovieMagic.esc(s.tier_label)} • ₹${s.price}${s.booked ? " (Booked)" : ""}">
+          ${s.number}
+        </button>`;
+
+      html += `
+        <div class="seat-row">
+          <span class="row-label">${MovieMagic.esc(row.row)}</span>
+          ${left.map(renderSeat).join("")}
+          <span class="seat-aisle"></span>
+          ${mid.map(renderSeat).join("")}
+          <span class="seat-aisle"></span>
+          ${right.map(renderSeat).join("")}
+          <span class="row-label">${MovieMagic.esc(row.row)}</span>
+        </div>
+      `;
+    }
+    container.innerHTML = html;
+
+    // Bind seat clicks
+    container.querySelectorAll(".seat-btn:not(:disabled)").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const code = btn.dataset.code;
+        if (selectedSeats.has(code)) {
+          selectedSeats.delete(code);
+          btn.classList.remove("selected");
+        } else {
+          if (selectedSeats.size >= MAX_SEATS) {
+            MovieMagic.toast(`You can select up to ${MAX_SEATS} seats per booking.`, "warning");
+            return;
+          }
+          selectedSeats.set(code, {
+            code,
+            tier_label: btn.dataset.tier,
+            price: Number(btn.dataset.price),
+          });
+          btn.classList.add("selected");
+        }
+        // Re-validate promo if active
+        if (appliedPromo) {
+          appliedPromo = null;
+          document.getElementById("promo-msg").textContent = "Seat selection changed — please re-apply promo code.";
+          document.getElementById("promo-msg").className = "promo-msg";
+        }
+        updateSummary();
+      });
+    });
+  } catch (err) {
+    container.innerHTML = `<div class="alert-banner">${MovieMagic.esc(err.message)}</div>`;
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  loadSeats();
+  updateSummary();
+
+  const applyPromoBtn = document.getElementById("apply-promo-btn");
+  const promoInput = document.getElementById("promo-input");
+  const promoMsg = document.getElementById("promo-msg");
+
+  if (applyPromoBtn) {
+    applyPromoBtn.addEventListener("click", async () => {
+      const code = promoInput.value.trim().toUpperCase();
+      const list = Array.from(selectedSeats.values());
+      const subtotal = list.reduce((a, s) => a + s.price, 0);
+      if (!list.length) {
+        promoMsg.textContent = "Select at least one seat first.";
+        promoMsg.className = "promo-msg err";
+        return;
+      }
+      try {
+        const res = await MovieMagic.api("/api/promos/validate", {
+          method: "POST",
+          body: JSON.stringify({ code, subtotal, seat_count: list.length }),
+        });
+        appliedPromo = { code: res.code, discount: res.discount };
+        promoMsg.textContent = res.message;
+        promoMsg.className = "promo-msg ok";
+        updateSummary();
+      } catch (err) {
+        appliedPromo = null;
+        promoMsg.textContent = err.message;
+        promoMsg.className = "promo-msg err";
+        updateSummary();
+      }
+    });
+  }
+
+  const bookBtn = document.getElementById("confirm-booking-btn");
+  if (bookBtn && IS_LOGGED_IN) {
+    bookBtn.addEventListener("click", async () => {
+      const seats = Array.from(selectedSeats.keys());
+      if (!seats.length) return;
+      const email = document.getElementById("booking-email").value.trim();
+      const phone = document.getElementById("booking-phone").value.trim();
+      const payment_method = document.getElementById("payment-method").value;
+
+      bookBtn.disabled = true;
+      bookBtn.textContent = "Locking Seats & Confirming...";
+
+      try {
+        const res = await MovieMagic.api("/api/bookings", {
+          method: "POST",
+          body: JSON.stringify({
+            show_id: SHOW_ID,
+            seats,
+            promo_code: appliedPromo ? appliedPromo.code : "",
+            customer_email: email,
+            customer_phone: phone,
+            payment_method,
+          }),
+        });
+        MovieMagic.toast("Booking confirmed! Redirecting to your e-ticket...", "success");
+        setTimeout(() => {
+          window.location.href = res.redirect_url;
+        }, 550);
+      } catch (err) {
+        MovieMagic.toast(err.message, "error", 4800);
+        if (err.status === 409) {
+          selectedSeats.clear();
+          await loadSeats();
+        }
+        updateSummary();
+      }
+    });
+  }
+});
+</script>
+{% endblock %}

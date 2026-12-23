@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% block title %}{% if auth_mode == 'register' %}Create Account{% else %}Sign In{% endif %} — Movie Magic{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+  <div class="auth-card">
+    <div class="auth-visual">
+      <div>
+        <span class="badge badge-gold">Cloud-Powered Cinema Booking</span>
+        <h2 style="font-size:2rem; margin-top:14px;">Your Seat. Your Show. Zero Queues.</h2>
+        <p style="color:rgba(255,255,255,0.82); font-size:0.94rem; margin-top:10px;">
+          Sign in to lock live seats on interactive theatre maps, unlock weekend promo offers, and get instant e-ticket confirmation via Amazon SNS.
+        </p>
+      </div>
+      <div style="font-size:0.8rem; color:rgba(255,255,255,0.72);">
+        Secured with hashed credentials &bull; AWS IAM Role Ready
+      </div>
+    </div>
+
+    <div class="auth-form-pane">
+      <div class="auth-tabs">
+        <a href="{{ url_for('login_page', next=next_url) }}" class="auth-tab {% if auth_mode == 'login' %}active{% endif %}">Sign In</a>
+        <a href="{{ url_for('register_page', next=next_url) }}" class="auth-tab {% if auth_mode == 'register' %}active{% endif %}">Create Account</a>
+      </div>
+
+      {% if access_error %}
+        <div class="alert-banner" style="margin-top:0;">{{ access_error }}</div>
+      {% endif %}
+
+      <div id="auth-error" class="alert-banner" style="display:none; margin-top:0;"></div>
+
+      {% if auth_mode == 'login' %}
+        <form id="login-form" style="display:flex; flex-direction:column; gap:14px;">
+          <div class="form-group">
+            <label for="login-email">Email Address</label>
+            <input id="login-email" type="email" class="form-control" placeholder="you@example.com" required />
+          </div>
+          <div class="form-group">
+            <label for="login-password">Password</label>
+            <input id="login-password" type="password" class="form-control" placeholder="Enter your password" required />
+          </div>
+          <button type="submit" id="login-submit" class="btn btn-primary btn-lg btn-block" style="margin-top:6px;">
+            Sign In to Movie Magic
+          </button>
+        </form>
+
+        <div class="demo-creds-box">
+          <strong>Quick Demo Accounts:</strong><br/>
+          Customer: <code>arjun@moviemagic.demo</code> / <code>Movie@123</code><br/>
+          Admin: <code>admin@moviemagic.demo</code> / <code>Admin@123</code><br/>
+          <button type="button" class="btn btn-secondary btn-sm" id="fill-customer">Use Customer Demo</button>
+          <button type="button" class="btn btn-gold btn-sm" id="fill-admin">Use Admin Demo</button>
+        </div>
+      {% else %}
+        <form id="register-form" style="display:flex; flex-direction:column; gap:12px;">
+          <div class="form-group">
+            <label for="reg-name">Full Name</label>
+            <input id="reg-name" type="text" class="form-control" placeholder="e.g. Rohan Verma" required />
+          </div>
+          <div class="form-group">
+            <label for="reg-email">Email Address</label>
+            <input id="reg-email" type="email" class="form-control" placeholder="rohan@example.com" required />
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="reg-phone">Phone (optional)</label>
+              <input id="reg-phone" type="tel" class="form-control" placeholder="+91 98XXX XXXXX" />
+            </div>
+            <div class="form-group">
+              <label for="reg-city">Preferred City</label>
+              <select id="reg-city" class="form-control">
+                {% for city in cities %}
+                  <option value="{{ city }}" {% if city == selected_city %}selected{% endif %}>{{ city }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="reg-password">Password (min 6 characters)</label>
+            <input id="reg-password" type="password" class="form-control" minlength="6" placeholder="Create a strong password" required />
+          </div>
+          <button type="submit" id="reg-submit" class="btn btn-primary btn-lg btn-block" style="margin-top:6px;">
+            Create Free Account
+          </button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const NEXT_URL = {{ (next_url or '/') | tojson }};
+
+document.addEventListener("DOMContentLoaded", () => {
+  const errBox = document.getElementById("auth-error");
+  const showErr = (msg) => {
+    errBox.textContent = msg;
+    errBox.style.display = "block";
+  };
+
+  const loginForm = document.getElementById("login-form");
+  if (loginForm) {
+    document.getElementById("fill-customer")?.addEventListener("click", () => {
+      document.getElementById("login-email").value = "arjun@moviemagic.demo";
+      document.getElementById("login-password").value = "Movie@123";
+    });
+    document.getElementById("fill-admin")?.addEventListener("click", () => {
+      document.getElementById("login-email").value = "admin@moviemagic.demo";
+      document.getElementById("login-password").value = "Admin@123";
+    });
+
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errBox.style.display = "none";
+      const btn = document.getElementById("login-submit");
+      btn.disabled = true;
+      btn.textContent = "Signing in...";
+      try {
+        const res = await MovieMagic.api("/api/auth/login", {
+          method: "POST",
+          body: JSON.stringify({
+            email: document.getElementById("login-email").value.trim(),
+            password: document.getElementById("login-password").value,
+          }),
+        });
+        MovieMagic.toast(res.message, "success");
+        setTimeout(() => { window.location.href = NEXT_URL || "/"; }, 400);
+      } catch (err) {
+        showErr(err.message);
+        btn.disabled = false;
+        btn.textContent = "Sign In to Movie Magic";
+      }
+    });
+  }
+
+  const regForm = document.getElementById("register-form");
+  if (regForm) {
+    regForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errBox.style.display = "none";
+      const btn = document.getElementById("reg-submit");
+      btn.disabled = true;
+      btn.textContent = "Creating account...";
+      try {
+        const res = await MovieMagic.api("/api/auth/register", {
+          method: "POST",
+          body: JSON.stringify({
+            full_name: document.getElementById("reg-name").value.trim(),
+            email: document.getElementById("reg-email").value.trim(),
+            phone: document.getElementById("reg-phone").value.trim(),
+            city: document.getElementById("reg-city").value,
+            password: document.getElementById("reg-password").value,
+          }),
+        });
+        MovieMagic.toast(res.message, "success");
+        setTimeout(() => { window.location.href = NEXT_URL || "/"; }, 500);
+      } catch (err) {
+        showErr(err.message);
+        btn.disabled = false;
+        btn.textContent = "Create Free Account";
+      }
+    });
+  }
+});
+</script>
+{% endblock %}

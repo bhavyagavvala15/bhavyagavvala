@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% block title %}{{ movie.title }} — Showtimes | Movie Magic{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="detail-banner">
+    <div class="detail-banner-bg" style="background-image:url('{{ movie.poster_url }}');"></div>
+    <img class="detail-poster" src="{{ movie.poster_url }}" alt="{{ movie.title }}" />
+    <div class="detail-info">
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+        <span class="rating-chip">&#9733; {{ movie.rating }} / 10 ({{ movie.votes }} votes)</span>
+        <span class="badge badge-dark">{{ movie.certificate }}</span>
+        <span class="badge badge-dark">{{ movie.duration_mins }} mins</span>
+        <span class="badge {% if movie.status == 'coming_soon' %}badge-gold{% else %}badge-green{% endif %}">
+          {% if movie.status == 'coming_soon' %}Coming Soon ({{ movie.release_date }}){% else %}Now Showing{% endif %}
+        </span>
+      </div>
+      <h1>{{ movie.title }}</h1>
+      {% if movie.tagline %}<p class="detail-tagline">"{{ movie.tagline }}"</p>{% endif %}
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        {% for g in movie.genre %}<span class="badge badge-crimson">{{ g }}</span>{% endfor %}
+        {% for l in movie.language %}<span class="badge badge-cyan">{{ l }}</span>{% endfor %}
+        {% for f in movie.formats %}<span class="badge badge-dark">{{ f }}</span>{% endfor %}
+      </div>
+      <p class="detail-synopsis">{{ movie.synopsis }}</p>
+      <div style="font-size:0.88rem; color:var(--text-secondary); display:flex; flex-wrap:wrap; gap:20px;">
+        <span><strong style="color:var(--text-primary);">Director:</strong> {{ movie.director }}</span>
+        <span><strong style="color:var(--text-primary);">Cast:</strong> {{ movie.cast | join(', ') }}</span>
+      </div>
+    </div>
+  </div>
+
+  {% if movie.status == 'coming_soon' %}
+    <div class="panel-card" style="text-align:center; padding:42px 24px; margin-bottom:40px;">
+      <span class="badge badge-gold" style="margin-bottom:12px;">Releasing {{ movie.release_date }}</span>
+      <h2>Advance Bookings Opening Soon</h2>
+      <p style="color:var(--text-secondary); max-width:520px; margin:8px auto 20px;">
+        Keep an eye on Movie Magic — advance shows and IMAX pre-bookings will appear right here as soon as theatres unlock schedules.
+      </p>
+      <a href="{{ url_for('movies_page') }}" class="btn btn-primary">Explore Now Showing Movies</a>
+    </div>
+  {% else %}
+    <section class="section" style="padding-top:10px;">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Select Date &amp; Showtime in <span id="detail-city-name">{{ selected_city }}</span></h2>
+          <p class="section-sub">Color border shows live seat availability: Green (Available), Amber (Filling Fast), Crimson (Almost Full).</p>
+        </div>
+        <select id="detail-city-filter" class="form-control" style="width:auto; min-width:160px;">
+          <option value="">All Cities</option>
+          {% for city in cities %}
+            <option value="{{ city }}" {% if city == selected_city %}selected{% endif %}>{{ city }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="date-tabs" id="date-tabs">
+        {% for d in dates %}
+          <button class="date-tab {% if d.iso == selected_date %}active{% endif %}" data-date="{{ d.iso }}">
+            <span class="day">{{ d.day_label }}</span>
+            <span class="num">{{ d.date_num }}</span>
+          </button>
+        {% endfor %}
+      </div>
+
+      <div id="shows-container" class="theatre-list">
+        <div class="panel-card empty-state">Loading live theatre showtimes...</div>
+      </div>
+    </section>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+{% if movie.status != 'coming_soon' %}
+<script>
+const MOVIE_ID = {{ movie.movie_id | tojson }};
+let activeDate = {{ selected_date | tojson }};
+
+window.loadMovieShows = async function() {
+  const container = document.getElementById("shows-container");
+  const citySelect = document.getElementById("detail-city-filter");
+  const city = citySelect ? citySelect.value : "";
+  const cityNameEl = document.getElementById("detail-city-name");
+  if (cityNameEl) cityNameEl.textContent = city || "All Cities";
+
+  container.innerHTML = `<div class="panel-card empty-state">Loading showtimes...</div>`;
+  try {
+    const params = new URLSearchParams({ movie_id: MOVIE_ID, date: activeDate });
+    if (city) params.set("city", city);
+    const data = await MovieMagic.api(`/api/shows?${params.toString()}`);
+    const shows = data.shows || [];
+    if (!shows.length) {
+      container.innerHTML = `
+        <div class="panel-card empty-state">
+          <h3>No shows scheduled for this date &amp; city</h3>
+          <p>Try picking another date above or switch city filter to "All Cities".</p>
+        </div>`;
+      return;
+    }
+
+    // Group by theatre
+    const grouped = new Map();
+    for (const s of shows) {
+      const key = `${s.theatre_id}::${s.theatre_name}`;
+      if (!grouped.has(key)) {
+        grouped.set(key, {
+          name: s.theatre_name,
+          city: s.city,
+          address: s.theatre_address || s.city,
+          shows: [],
+        });
+      }
+      grouped.get(key).shows.push(s);
+    }
+
+    let html = "";
+    for (const th of grouped.values()) {
+      html += `
+        <div class="theatre-card">
+          <div>
+            <div class="theatre-name">${MovieMagic.esc(th.name)}</div>
+            <div class="theatre-addr">${MovieMagic.esc(th.address)} &bull; ${MovieMagic.esc(th.city)}</div>
+          </div>
+          <div class="showtime-grid">
+            ${th.shows.map(s => `
+              <a href="/show/${MovieMagic.esc(s.show_id)}/seats" class="showtime-pill ${MovieMagic.esc(s.availability_badge)}">
+                <span class="time">${MovieMagic.esc(s.show_time)}</span>
+                <span class="fmt">${MovieMagic.esc(s.format)} &bull; ${MovieMagic.esc(s.language)}</span>
+                <span class="avail">${MovieMagic.esc(s.availability_label)} (${s.available_seats} left)</span>
+              </a>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+    container.innerHTML = html;
+  } catch (err) {
+    container.innerHTML = `<div class="alert-banner">${MovieMagic.esc(err.message)}</div>`;
+  }
+};
+
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("#date-tabs .date-tab").forEach(tab => {
+    tab.addEventListener("click", () => {
+      document.querySelectorAll("#date-tabs .date-tab").forEach(t => t.classList.remove("active"));
+      tab.classList.add("active");
+      activeDate = tab.dataset.date;
+      window.loadMovieShows();
+    });
+  });
+
+  const cityFilter = document.getElementById("detail-city-filter");
+  if (cityFilter) {
+    cityFilter.addEventListener("change", () => window.loadMovieShows());
+  }
+
+  document.addEventListener("cityChanged", (e) => {
+    if (cityFilter) {
+      cityFilter.value = e.detail.city;
+      window.loadMovieShows();
+    }
+  });
+
+  window.loadMovieShows();
+});
+</script>
+{% endif %}
+{% endblock %}

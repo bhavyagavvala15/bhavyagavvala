@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}My Bookings — Movie Magic{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h1 class="section-title" style="font-size:2rem;">My Bookings</h1>
+        <p class="section-sub">Manage your upcoming movie passes, view QR tickets, or cancel to release seats.</p>
+      </div>
+      <a href="{{ url_for('movies_page') }}" class="btn btn-primary btn-sm">+ Book New Tickets</a>
+    </div>
+
+    {% if bookings %}
+      <div id="bookings-list">
+        {% for b in bookings %}
+        <div class="booking-card" data-booking-id="{{ b.booking_id }}">
+          <img src="{{ b.poster_url }}" alt="{{ b.movie_title }}" />
+          <div>
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <h3 style="font-size:1.15rem;">{{ b.movie_title }}</h3>
+              <span class="badge {% if b.status == 'CANCELLED' %}badge-red{% else %}badge-green{% endif %}">
+                {{ b.status }}
+              </span>
+              <span class="badge badge-dark">{{ b.booking_id }}</span>
+            </div>
+            <div style="font-size:0.86rem; color:var(--text-secondary); margin-top:5px;">
+              {{ b.theatre_name }}, {{ b.city }} &bull; {{ b.screen_name }} &bull; {{ b.show_date }} at <strong>{{ b.show_time }}</strong>
+            </div>
+            <div style="font-size:0.85rem; margin-top:6px; display:flex; flex-wrap:wrap; gap:14px;">
+              <span>Seats: <strong style="color:var(--accent-gold);">{{ b.seats | join(', ') }}</strong></span>
+              <span>Paid: <strong>₹{{ b.total_amount }}</strong></span>
+              <span style="color:var(--text-muted);">SNS: {{ b.sns_status }}</span>
+            </div>
+          </div>
+          <div class="booking-card-actions" style="display:flex; gap:8px; flex-wrap:wrap;">
+            <a href="{{ url_for('booking_confirmation_page', booking_id=b.booking_id) }}" class="btn btn-secondary btn-sm">View E-Ticket</a>
+            {% if b.status == 'CONFIRMED' %}
+              <button class="btn btn-danger btn-sm cancel-booking-btn" data-id="{{ b.booking_id }}" data-title="{{ b.movie_title }}">Cancel</button>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="panel-card empty-state">
+        <h3>No bookings yet</h3>
+        <p>Your confirmed movie tickets and e-passes will appear right here.</p>
+        <a href="{{ url_for('movies_page') }}" class="btn btn-primary" style="margin-top:14px;">Browse Movies</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll(".cancel-booking-btn").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      const id = btn.dataset.id;
+      const title = btn.dataset.title;
+      if (!confirm(`Cancel your booking ${id} for "${title}"? Seats will be released immediately and an SNS cancellation email will be sent.`)) {
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = "Cancelling...";
+      try {
+        const res = await MovieMagic.api(`/api/bookings/${id}/cancel`, { method: "POST" });
+        MovieMagic.toast(res.message, "success");
+        setTimeout(() => window.location.reload(), 650);
+      } catch (err) {
+        MovieMagic.toast(err.message, "error");
+        btn.disabled = false;
+        btn.textContent = "Cancel";
+      }
+    });
+  });
+});
+</script>
+{% endblock %}

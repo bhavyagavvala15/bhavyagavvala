@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Movie Magic — Smart Movie Ticket Booking{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <header class="site-header">
+    <div class="container navbar">
+      <a href="{{ url_for('index') }}" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="4" width="20" height="16" rx="3"></rect>
+            <path d="M7 4v16M17 4v16M2 10h5M17 10h5M2 14h5M17 14h5"></path>
+          </svg>
+        </span>
+        <span>Movie<span class="accent">Magic</span></span>
+      </a>
+
+      <form class="nav-search" id="nav-search-form" role="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="m20 20-3.5-3.5"></path>
+        </svg>
+        <input id="nav-search-input" type="search" placeholder="Search movies, genres, cast..." aria-label="Search movies" value="{{ request.args.get('q', '') }}" />
+      </form>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="{{ url_for('index') }}" class="nav-link {% if request.endpoint == 'index' %}active{% endif %}">Home</a>
+        <a href="{{ url_for('movies_page') }}" class="nav-link {% if request.endpoint in ('movies_page', 'movie_detail_page') %}active{% endif %}">Movies</a>
+        {% if app_user %}
+          <a href="{{ url_for('my_bookings_page') }}" class="nav-link {% if request.endpoint == 'my_bookings_page' %}active{% endif %}">My Bookings</a>
+          {% if app_user.role == 'admin' %}
+            <a href="{{ url_for('admin_page') }}" class="nav-link {% if request.endpoint == 'admin_page' %}active{% endif %}">Admin</a>
+          {% endif %}
+        {% endif %}
+      </nav>
+
+      <div class="nav-actions">
+        <div class="city-select-wrap" title="Select your city">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 21s-7-5.5-7-11a7 7 0 1 1 14 0c0 5.5-7 11-7 11z"></path>
+            <circle cx="12" cy="10" r="2.5"></circle>
+          </svg>
+          <select id="global-city-select" class="city-select" aria-label="City">
+            {% for city in cities %}
+              <option value="{{ city }}" {% if city == selected_city %}selected{% endif %}>{{ city }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <span class="mode-pill {% if app_health.mode == 'aws' %}aws{% endif %}" title="{{ app_health.database }} • {{ app_health.notifications }}">
+          <span class="mode-dot"></span>
+          {% if app_health.mode == 'aws' %}AWS LIVE{% else %}LOCAL DEMO{% endif %}
+        </span>
+
+        {% if app_user %}
+          <a href="{{ url_for('my_bookings_page') }}" class="user-chip" title="{{ app_user.email }}">
+            <span class="user-avatar">{{ app_user.full_name[0] | upper }}</span>
+            <span>{{ app_user.full_name.split(' ')[0] }}</span>
+          </a>
+          <a href="{{ url_for('logout_route') }}" class="btn btn-secondary btn-sm">Sign out</a>
+        {% else %}
+          <a href="{{ url_for('login_page') }}" class="btn btn-primary btn-sm">Sign in</a>
+        {% endif %}
+
+        <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 6h18M3 12h18M3 18h18"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobile-drawer" style="display:none; border-top:1px solid var(--border); padding:12px 24px; background:var(--bg-surface);">
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <a href="{{ url_for('index') }}" class="nav-link">Home</a>
+        <a href="{{ url_for('movies_page') }}" class="nav-link">Movies</a>
+        {% if app_user %}
+          <a href="{{ url_for('my_bookings_page') }}" class="nav-link">My Bookings</a>
+          {% if app_user.role == 'admin' %}
+            <a href="{{ url_for('admin_page') }}" class="nav-link">Admin Dashboard</a>
+          {% endif %}
+          <a href="{{ url_for('logout_route') }}" class="nav-link">Sign out</a>
+        {% else %}
+          <a href="{{ url_for('login_page') }}" class="nav-link">Sign in / Register</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <main>
+    {% if error_banner %}
+      <div class="container">
+        <div class="alert-banner">{{ error_banner }}</div>
+      </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="{{ url_for('index') }}" class="brand" style="margin-bottom:10px; display:inline-flex;">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <rect x="2" y="4" width="20" height="16" rx="3"></rect>
+                <path d="M7 4v16M17 4v16M2 10h5M17 10h5M2 14h5M17 14h5"></path>
+              </svg>
+            </span>
+            <span>Movie<span class="accent">Magic</span></span>
+          </a>
+          <p style="color:var(--text-secondary); font-size:0.86rem; max-width:340px; margin:8px 0 0;">
+            Smart cloud-based movie ticket booking powered by Python Flask, Boto3, Amazon DynamoDB, Amazon SNS, and IAM-secured EC2 hosting.
+          </p>
+        </div>
+        <div>
+          <h4>Explore</h4>
+          <ul>
+            <li><a href="{{ url_for('index') }}">Now Showing</a></li>
+            <li><a href="{{ url_for('movies_page') }}">All Movies</a></li>
+            <li><a href="{{ url_for('my_bookings_page') }}">My Bookings</a></li>
+            <li><a href="{{ url_for('register_page') }}">Create Account</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Cities</h4>
+          <ul>
+            {% for city in cities %}
+              <li><a href="{{ url_for('movies_page', city=city) }}">{{ city }}</a></li>
+            {% endfor %}
+          </ul>
+        </div>
+        <div>
+          <h4>Cloud Architecture</h4>
+          <ul>
+            <li>Mode: <strong style="color:var(--text-primary);">{{ app_health.mode_label }}</strong></li>
+            <li>DB: {{ app_health.database }}</li>
+            <li>Alerts: {{ app_health.notifications }}</li>
+            <li>Region: {{ app_health.aws_region }}</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; {{ current_year }} Movie Magic: Smart Movie Ticket Booking System.</span>
+        <span>Built with Flask &bull; Boto3 &bull; DynamoDB &bull; SNS &bull; EC2 &bull; IAM</span>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

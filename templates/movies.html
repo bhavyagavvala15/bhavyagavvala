@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% block title %}Explore Movies — Movie Magic{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h1 class="section-title" style="font-size:2rem;">Movie Catalog</h1>
+        <p class="section-sub">Search and filter by title, genre, language, format, and release status.</p>
+      </div>
+      <span id="movies-count-badge" class="badge badge-gold">{{ movies | length }} Movies</span>
+    </div>
+
+    <form class="filters-panel" id="movies-filter-form">
+      <div class="form-group">
+        <label for="f-query">Search</label>
+        <input id="f-query" type="search" class="form-control" placeholder="Title, cast, director..." value="{{ initial_query }}" />
+      </div>
+      <div class="form-group">
+        <label for="f-genre">Genre</label>
+        <select id="f-genre" class="form-control">
+          <option value="">All Genres</option>
+          {% for g in genres %}
+            <option value="{{ g }}" {% if initial_genre | lower == g | lower %}selected{% endif %}>{{ g }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="f-lang">Language</label>
+        <select id="f-lang" class="form-control">
+          <option value="">All Languages</option>
+          {% for l in languages %}
+            <option value="{{ l }}">{{ l }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="f-format">Format</label>
+        <select id="f-format" class="form-control">
+          <option value="">All Formats</option>
+          {% for f in formats %}
+            <option value="{{ f }}">{{ f }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="f-sort">Sort By</label>
+        <select id="f-sort" class="form-control">
+          <option value="">Featured</option>
+          <option value="rating">Highest Rated</option>
+          <option value="release">Newest Release</option>
+          <option value="price">Lowest Price</option>
+        </select>
+      </div>
+      <button type="button" id="f-reset" class="btn btn-secondary">Reset</button>
+    </form>
+
+    <div class="movies-grid" id="catalog-grid">
+      {% for m in movies %}
+      <article class="movie-card">
+        <a href="{{ url_for('movie_detail_page', movie_id=m.movie_id) }}" class="movie-poster-box">
+          <img src="{{ m.poster_url }}" alt="{{ m.title }}" loading="lazy" />
+          <div class="poster-overlay-top">
+            <span class="rating-chip">&#9733; {{ m.rating }}</span>
+            <span class="cert-chip">{{ m.certificate }}</span>
+          </div>
+        </a>
+        <div class="movie-card-body">
+          <h3 class="movie-card-title">{{ m.title }}</h3>
+          <div class="movie-card-meta">{{ m.genre | join(' • ') }} &bull; {{ m.language | join(', ') }}</div>
+          <div class="movie-formats">
+            {% for f in m.formats %}
+              <span class="badge badge-dark" style="font-size:0.68rem;">{{ f }}</span>
+            {% endfor %}
+          </div>
+          <div class="movie-card-footer">
+            <span class="price-tag">{% if m.status == 'coming_soon' %}Coming Soon{% else %}From <strong>₹{{ m.base_price }}</strong>{% endif %}</span>
+            <a href="{{ url_for('movie_detail_page', movie_id=m.movie_id) }}" class="btn btn-primary btn-sm">
+              {% if m.status == 'coming_soon' %}Details{% else %}Book{% endif %}
+            </a>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    <div id="catalog-empty" class="empty-state" style="display:none;">
+      <h3>No matching movies found</h3>
+      <p>Try clearing some filters or searching for a different title or genre.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const qEl = document.getElementById("f-query");
+  const gEl = document.getElementById("f-genre");
+  const lEl = document.getElementById("f-lang");
+  const fmtEl = document.getElementById("f-format");
+  const sEl = document.getElementById("f-sort");
+  const resetBtn = document.getElementById("f-reset");
+  const grid = document.getElementById("catalog-grid");
+  const empty = document.getElementById("catalog-empty");
+  const badge = document.getElementById("movies-count-badge");
+
+  async function refreshCatalog() {
+    const params = new URLSearchParams();
+    if (qEl.value.trim()) params.set("q", qEl.value.trim());
+    if (gEl.value) params.set("genre", gEl.value);
+    if (lEl.value) params.set("language", lEl.value);
+    if (fmtEl.value) params.set("format", fmtEl.value);
+    if (sEl.value) params.set("sort", sEl.value);
+
+    try {
+      const data = await MovieMagic.api(`/api/movies?${params.toString()}`);
+      const list = data.movies || [];
+      badge.textContent = `${list.length} Movie${list.length === 1 ? "" : "s"}`;
+      if (!list.length) {
+        grid.innerHTML = "";
+        empty.style.display = "block";
+        return;
+      }
+      empty.style.display = "none";
+      grid.innerHTML = list.map(m => `
+        <article class="movie-card">
+          <a href="/movie/${MovieMagic.esc(m.movie_id)}" class="movie-poster-box">
+            <img src="${MovieMagic.esc(m.poster_url)}" alt="${MovieMagic.esc(m.title)}" loading="lazy" />
+            <div class="poster-overlay-top">
+              <span class="rating-chip">&#9733; ${MovieMagic.esc(m.rating)}</span>
+              <span class="cert-chip">${MovieMagic.esc(m.certificate)}</span>
+            </div>
+          </a>
+          <div class="movie-card-body">
+            <h3 class="movie-card-title">${MovieMagic.esc(m.title)}</h3>
+            <div class="movie-card-meta">${MovieMagic.esc((m.genre || []).join(" • "))} &bull; ${MovieMagic.esc((m.language || []).join(", "))}</div>
+            <div class="movie-formats">
+              ${(m.formats || []).map(f => `<span class="badge badge-dark" style="font-size:0.68rem;">${MovieMagic.esc(f)}</span>`).join("")}
+            </div>
+            <div class="movie-card-footer">
+              <span class="price-tag">${m.status === "coming_soon" ? "Coming Soon" : `From <strong>${MovieMagic.inr(m.base_price)}</strong>`}</span>
+              <a href="/movie/${MovieMagic.esc(m.movie_id)}" class="btn btn-primary btn-sm">${m.status === "coming_soon" ? "Details" : "Book"}</a>
+            </div>
+          </div>
+        </article>
+      `).join("");
+    } catch (err) {
+      MovieMagic.toast(err.message, "error");
+    }
+  }
+
+  let debounce;
+  qEl.addEventListener("input", () => {
+    clearTimeout(debounce);
+    debounce = setTimeout(refreshCatalog, 240);
+  });
+  [gEl, lEl, fmtEl, sEl].forEach(el => el.addEventListener("change", refreshCatalog));
+  resetBtn.addEventListener("click", () => {
+    qEl.value = "";
+    gEl.value = "";
+    lEl.value = "";
+    fmtEl.value = "";
+    sEl.value = "";
+    refreshCatalog();
+  });
+
+  if (qEl.value || gEl.value) {
+    refreshCatalog();
+  }
+});
+</script>
+{% endblock %}

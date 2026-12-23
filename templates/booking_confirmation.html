@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block title %}Booking Confirmation {{ booking.booking_id }} — Movie Magic{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="ticket-shell">
+    <div class="confirm-hero">
+      <div class="confirm-check" {% if booking.status == 'CANCELLED' %}style="border-color:#ef4444; color:#f87171; background:rgba(239,68,68,0.14);"{% endif %}>
+        {% if booking.status == 'CANCELLED' %}&#10005;{% else %}&#10003;{% endif %}
+      </div>
+      <h1 style="font-size:2rem;">
+        {% if booking.status == 'CANCELLED' %}Booking Cancelled{% else %}Your Tickets Are Confirmed!{% endif %}
+      </h1>
+      <p style="color:var(--text-secondary); margin:6px 0 0;">
+        {% if booking.status == 'CANCELLED' %}
+          Your seats have been released and a cancellation email notification was dispatched.
+        {% else %}
+          Present this digital e-pass at the theatre entrance. Confirmation email sent to <strong>{{ booking.user_email }}</strong>.
+        {% endif %}
+      </p>
+    </div>
+
+    <div class="ticket-card">
+      <div class="ticket-main">
+        <img class="ticket-poster" src="{{ booking.poster_url }}" alt="{{ booking.movie_title }}" />
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:start; gap:10px; flex-wrap:wrap;">
+            <div>
+              <h2 style="font-size:1.5rem;">{{ booking.movie_title }}</h2>
+              <div style="font-size:0.86rem; color:var(--text-secondary); margin-top:2px;">
+                {{ booking.format }} &bull; {{ booking.language }}
+              </div>
+            </div>
+            <span class="badge {% if booking.status == 'CANCELLED' %}badge-red{% else %}badge-green{% endif %}">
+              {{ booking.status }}
+            </span>
+          </div>
+
+          <div class="ticket-meta-grid">
+            <div class="ticket-field">
+              <span>Booking ID</span>
+              <strong>{{ booking.booking_id }}</strong>
+            </div>
+            <div class="ticket-field">
+              <span>Date &amp; Time</span>
+              <strong>{{ booking.show_date }} &bull; {{ booking.show_time }}</strong>
+            </div>
+            <div class="ticket-field">
+              <span>Theatre</span>
+              <strong>{{ booking.theatre_name }} ({{ booking.city }})</strong>
+            </div>
+            <div class="ticket-field">
+              <span>Screen</span>
+              <strong>{{ booking.screen_name }}</strong>
+            </div>
+            <div class="ticket-field">
+              <span>Seats ({{ booking.seats | length }})</span>
+              <strong style="color:var(--accent-gold);">{{ booking.seats | join(', ') }}</strong>
+            </div>
+            <div class="ticket-field">
+              <span>Total Paid</span>
+              <strong>₹{{ booking.total_amount }} ({{ booking.payment_method }})</strong>
+            </div>
+          </div>
+
+          <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border); font-size:0.8rem; color:var(--text-secondary); display:flex; flex-wrap:wrap; gap:14px;">
+            <span>Subtotal: ₹{{ booking.subtotal }}</span>
+            <span>Conv. Fee: ₹{{ booking.convenience_fee }}</span>
+            {% if booking.discount > 0 %}<span style="color:#34d399;">Discount ({{ booking.promo_code }}): -₹{{ booking.discount }}</span>{% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="ticket-qr-pane">
+        <div class="qr-box" id="qr-container" data-code="{{ booking.booking_id }}" aria-label="Digital Ticket QR Code"></div>
+        <div style="font-size:0.74rem; color:var(--text-muted); font-family:monospace;">{{ booking.booking_id }}</div>
+        <span class="badge badge-dark">Admit {{ booking.seats | length }}</span>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="no-print" style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap; margin-top:22px;">
+      <button onclick="window.print()" class="btn btn-gold">Print / Save E-Ticket</button>
+      <a href="{{ url_for('my_bookings_page') }}" class="btn btn-secondary">View My Bookings</a>
+      <a href="{{ url_for('index') }}" class="btn btn-primary">Book Another Movie</a>
+    </div>
+
+    <!-- Amazon SNS Notification Dispatch Status -->
+    <div class="sns-card no-print">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <h3 style="font-size:1.05rem;">Amazon SNS Email Notification Status</h3>
+          <div style="font-size:0.82rem; color:var(--text-secondary); margin-top:2px;">
+            Recipient: <strong>{{ booking.user_email }}</strong> &bull; Message ID: <code>{{ booking.sns_message_id or 'N/A' }}</code>
+          </div>
+        </div>
+        <span class="badge {% if booking.sns_status == 'SIMULATED' %}badge-gold{% else %}badge-green{% endif %}">
+          {% if booking.sns_status == 'SIMULATED' %}SNS Simulated Locally{% else %}{{ booking.sns_status }}{% endif %}
+        </span>
+      </div>
+      {% if notifications %}
+        <div style="margin-top:12px;">
+          <div style="font-size:0.8rem; font-weight:600; color:var(--accent-cyan);">
+            Subject: {{ notifications[0].subject }}
+          </div>
+          <pre class="sns-preview">{{ notifications[0].message }}</pre>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Deterministic clean SVG pseudo-QR visual derived from booking ID (offline friendly, zero external deps)
+document.addEventListener("DOMContentLoaded", () => {
+  const el = document.getElementById("qr-container");
+  if (!el) return;
+  const code = el.dataset.code || "MOVIE-MAGIC";
+  const size = 21;
+  const cell = 6;
+  let hash = 2166136261;
+  for (let i = 0; i < code.length; i++) {
+    hash ^= code.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  const rand = (r, c) => {
+    let v = (hash ^ (r * 73856093) ^ (c * 19349663)) >>> 0;
+    v = Math.imul(v ^ (v >>> 16), 2246822507) >>> 0;
+    return (v & 1) === 1;
+  };
+  const inFinder = (r, c, tr, tc) => {
+    const dr = r - tr, dc = c - tc;
+    if (dr < 0 || dr > 6 || dc < 0 || dc > 6) return null;
+    if (dr === 0 || dr === 6 || dc === 0 || dc === 6) return true;
+    if (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4) return true;
+    return false;
+  };
+  let rects = "";
+  for (let r = 0; r < size; r++) {
+    for (let c = 0; c < size; c++) {
+      let fill = inFinder(r, c, 0, 0);
+      if (fill === null) fill = inFinder(r, c, 0, size - 7);
+      if (fill === null) fill = inFinder(r, c, size - 7, 0);
+      if (fill === null) fill = rand(r, c);
+      if (fill) rects += `<rect x="${c * cell}" y="${r * cell}" width="${cell}" height="${cell}" fill="#0c0e16"/>`;
+    }
+  }
+  el.innerHTML = `<svg width="${size * cell}" height="${size * cell}" viewBox="0 0 ${size * cell} ${size * cell}" xmlns="http://www.w3.org/2000/svg">${rects}</svg>`;
+});
+</script>
+{% endblock %}

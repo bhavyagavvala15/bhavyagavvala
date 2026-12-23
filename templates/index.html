@@ -1,0 +1,243 @@
+{% extends "base.html" %}
+{% block title %}Movie Magic — Book Movies, Pick Seats, Instant E-Ticket{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container">
+    {% if featured_movies %}
+    {% set hero = featured_movies[0] %}
+    <div class="hero-card" id="hero-carousel" data-movies='{{ featured_movies | tojson | e }}'>
+      <div class="hero-backdrop" id="hero-backdrop" style="background-image:url('{{ hero.poster_url }}');"></div>
+      <div class="hero-overlay"></div>
+      <div class="hero-content">
+        <span class="hero-kicker">&#9733; Featured in {{ selected_city }} &bull; Now Showing</span>
+        <h1 class="hero-title" id="hero-title">{{ hero.title }}</h1>
+        <p class="hero-tagline" id="hero-tagline">{{ hero.tagline }}</p>
+        <div class="hero-meta" id="hero-meta">
+          <span class="rating-chip">&#9733; {{ hero.rating }} / 10</span>
+          <span class="badge badge-dark">{{ hero.certificate }}</span>
+          <span class="badge badge-dark">{{ hero.duration_mins }} mins</span>
+          {% for g in hero.genre %}
+            <span class="badge badge-crimson">{{ g }}</span>
+          {% endfor %}
+        </div>
+        <div class="hero-actions">
+          <a id="hero-book-btn" href="{{ url_for('movie_detail_page', movie_id=hero.movie_id) }}" class="btn btn-primary btn-lg">
+            Book Tickets Now
+          </a>
+          <a href="{{ url_for('movies_page') }}" class="btn btn-secondary btn-lg">
+            Browse All Movies
+          </a>
+        </div>
+      </div>
+      <div class="hero-poster-wrap">
+        <img id="hero-poster" class="hero-poster" src="{{ hero.poster_url }}" alt="{{ hero.title }} poster" />
+      </div>
+      {% if featured_movies | length > 1 %}
+      <div class="hero-dots" id="hero-dots">
+        {% for fm in featured_movies %}
+          <button class="hero-dot {% if loop.first %}active{% endif %}" data-idx="{{ loop.index0 }}" aria-label="Slide {{ loop.index }}"></button>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- Now Showing -->
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">Now Showing</h2>
+        <p class="section-sub">Pick a film to check live theatre showtimes and real-time seat availability.</p>
+      </div>
+      <a href="{{ url_for('movies_page') }}" class="btn btn-secondary btn-sm">View Full Catalog &rarr;</a>
+    </div>
+
+    <div class="filter-pills" id="home-genre-filters">
+      <button class="pill-btn active" data-genre="all">All Genres</button>
+      {% for g in genres %}
+        <button class="pill-btn" data-genre="{{ g | lower }}">{{ g }}</button>
+      {% endfor %}
+    </div>
+
+    <div class="movies-grid" id="home-movies-grid">
+      {% for m in now_showing %}
+      <article class="movie-card" data-genres="{{ m.genre | join(',') | lower }}">
+        <a href="{{ url_for('movie_detail_page', movie_id=m.movie_id) }}" class="movie-poster-box">
+          <img src="{{ m.poster_url }}" alt="{{ m.title }}" loading="lazy" />
+          <div class="poster-overlay-top">
+            <span class="rating-chip">&#9733; {{ m.rating }}</span>
+            <span class="cert-chip">{{ m.certificate }}</span>
+          </div>
+        </a>
+        <div class="movie-card-body">
+          <a href="{{ url_for('movie_detail_page', movie_id=m.movie_id) }}">
+            <h3 class="movie-card-title">{{ m.title }}</h3>
+          </a>
+          <div class="movie-card-meta">{{ m.genre | join(' • ') }} &bull; {{ m.duration_mins }}m</div>
+          <div class="movie-formats">
+            {% for f in m.formats %}
+              <span class="badge badge-dark" style="font-size:0.68rem;">{{ f }}</span>
+            {% endfor %}
+          </div>
+          <div class="movie-card-footer">
+            <span class="price-tag">From <strong>₹{{ m.base_price }}</strong></span>
+            <a href="{{ url_for('movie_detail_page', movie_id=m.movie_id) }}" class="btn btn-primary btn-sm">Book</a>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Promo Codes -->
+<section class="section" style="padding-top:10px;">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">Weekend Offers &amp; Promo Codes</h2>
+        <p class="section-sub">Click any code to copy and apply it during seat checkout.</p>
+      </div>
+    </div>
+    <div class="promos-grid">
+      {% for p in promo_codes %}
+      <div class="promo-card">
+        <div>
+          <div class="promo-code">{{ p.code }}</div>
+          <div style="font-size:0.83rem; color:var(--text-secondary); margin-top:4px;">{{ p.description }}</div>
+        </div>
+        <button class="btn btn-gold btn-sm" data-copy-promo="{{ p.code }}">Copy</button>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Coming Soon -->
+{% if coming_soon %}
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">Coming Soon</h2>
+        <p class="section-sub">Upcoming blockbuster premieres opening soon near you.</p>
+      </div>
+    </div>
+    <div class="movies-grid">
+      {% for m in coming_soon %}
+      <article class="movie-card">
+        <a href="{{ url_for('movie_detail_page', movie_id=m.movie_id) }}" class="movie-poster-box">
+          <img src="{{ m.poster_url }}" alt="{{ m.title }}" loading="lazy" />
+          <div class="poster-overlay-top">
+            <span class="badge badge-gold">Releases {{ m.release_date }}</span>
+            <span class="cert-chip">{{ m.certificate }}</span>
+          </div>
+        </a>
+        <div class="movie-card-body">
+          <h3 class="movie-card-title">{{ m.title }}</h3>
+          <div class="movie-card-meta">{{ m.genre | join(' • ') }} &bull; {{ m.language | join(', ') }}</div>
+          <div class="movie-card-footer">
+            <span class="badge badge-cyan">Notify Soon</span>
+            <a href="{{ url_for('movie_detail_page', movie_id=m.movie_id) }}" class="btn btn-secondary btn-sm">Details</a>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- Why Movie Magic -->
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">Why Book With Movie Magic?</h2>
+        <p class="section-sub">Designed for zero queues, busy weekend launches, and instant cloud reliability.</p>
+      </div>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">&#127903;</div>
+        <h3>Real-Time Seat Locking</h3>
+        <p>Live Silver, Gold, and Platinum Recliner layouts with atomic DynamoDB concurrency locking prevent double bookings.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">&#9889;</div>
+        <h3>Instant SNS Confirmation</h3>
+        <p>Every confirmed or cancelled booking dispatches a formatted email alert through Amazon SNS right away.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">&#128274;</div>
+        <h3>IAM-Secured Architecture</h3>
+        <p>Zero hardcoded AWS keys. Runs on Amazon EC2 using least-privilege IAM Roles &amp; Instance Profiles.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">&#128241;</div>
+        <h3>Smart Digital E-Pass</h3>
+        <p>Get a scannable QR-style ticket pass with printable receipt, booking history, and instant seat-release cancellation.</p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  // Featured Hero Carousel
+  const carousel = document.getElementById("hero-carousel");
+  if (carousel) {
+    const movies = JSON.parse(carousel.getAttribute("data-movies") || "[]");
+    const dots = document.querySelectorAll(".hero-dot");
+    let current = 0;
+
+    function showSlide(idx) {
+      const m = movies[idx];
+      if (!m) return;
+      current = idx;
+      document.getElementById("hero-title").textContent = m.title;
+      document.getElementById("hero-tagline").textContent = m.tagline || "";
+      document.getElementById("hero-poster").src = m.poster_url;
+      document.getElementById("hero-poster").alt = m.title + " poster";
+      document.getElementById("hero-backdrop").style.backgroundImage = `url('${m.poster_url}')`;
+      document.getElementById("hero-book-btn").href = `/movie/${m.movie_id}`;
+
+      const meta = document.getElementById("hero-meta");
+      meta.innerHTML = `
+        <span class="rating-chip">&#9733; ${MovieMagic.esc(m.rating)} / 10</span>
+        <span class="badge badge-dark">${MovieMagic.esc(m.certificate)}</span>
+        <span class="badge badge-dark">${MovieMagic.esc(m.duration_mins)} mins</span>
+        ${(m.genre || []).map(g => `<span class="badge badge-crimson">${MovieMagic.esc(g)}</span>`).join("")}
+      `;
+      dots.forEach((d, i) => d.classList.toggle("active", i === idx));
+    }
+
+    dots.forEach(d => d.addEventListener("click", () => showSlide(Number(d.dataset.idx))));
+    if (movies.length > 1) {
+      setInterval(() => showSlide((current + 1) % movies.length), 6500);
+    }
+  }
+
+  // Genre quick filter pills
+  const pills = document.querySelectorAll("#home-genre-filters .pill-btn");
+  const cards = document.querySelectorAll("#home-movies-grid .movie-card");
+  pills.forEach(btn => {
+    btn.addEventListener("click", () => {
+      pills.forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      const genre = btn.dataset.genre;
+      cards.forEach(card => {
+        const gList = (card.dataset.genres || "").split(",");
+        card.style.display = (genre === "all" || gList.includes(genre)) ? "" : "none";
+      });
+    });
+  });
+});
+</script>
+{% endblock %}

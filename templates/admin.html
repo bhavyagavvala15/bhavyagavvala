@@ -1,0 +1,392 @@
+{% extends "base.html" %}
+{% block title %}Admin Command Center — Movie Magic{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <h1 class="section-title" style="font-size:2rem;">Admin Command Center</h1>
+        <p class="section-sub">Manage movies, schedule theatre shows, monitor live bookings &amp; inspect Amazon SNS logs.</p>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn btn-primary btn-sm" id="open-add-movie">+ Add Movie</button>
+        <button class="btn btn-gold btn-sm" id="open-add-show">+ Schedule Show</button>
+      </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="kpi-grid" id="admin-kpis">
+      <div class="kpi-card"><div class="kpi-label">Total Revenue</div><div class="kpi-value" id="kpi-revenue">—</div><div class="kpi-sub">Confirmed tickets</div></div>
+      <div class="kpi-card"><div class="kpi-label">Tickets Sold</div><div class="kpi-value" id="kpi-tickets">—</div><div class="kpi-sub" id="kpi-bookings-sub">—</div></div>
+      <div class="kpi-card"><div class="kpi-label">Active Movies</div><div class="kpi-value" id="kpi-movies">—</div><div class="kpi-sub" id="kpi-shows-sub">—</div></div>
+      <div class="kpi-card"><div class="kpi-label">Avg Occupancy</div><div class="kpi-value" id="kpi-occupancy">—</div><div class="kpi-sub">Across scheduled shows</div></div>
+      <div class="kpi-card"><div class="kpi-label">SNS Alerts Sent</div><div class="kpi-value" id="kpi-sns">—</div><div class="kpi-sub">{{ app_health.notifications }}</div></div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="admin-tabs" id="admin-tabs">
+      <button class="pill-btn active" data-tab="movies">Movies CRUD</button>
+      <button class="pill-btn" data-tab="shows">Shows Schedule</button>
+      <button class="pill-btn" data-tab="bookings">All Bookings</button>
+      <button class="pill-btn" data-tab="notifications">SNS Notification Logs</button>
+      <button class="pill-btn" data-tab="system">AWS &amp; System Health</button>
+    </div>
+
+    <!-- Tab Panels -->
+    <div class="panel-card" id="tab-movies">
+      <table class="data-table">
+        <thead>
+          <tr><th>Movie</th><th>Genre</th><th>Formats</th><th>Rating</th><th>Status</th><th>Base Price</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="movies-tbody"><tr><td colspan="7">Loading...</td></tr></tbody>
+      </table>
+    </div>
+
+    <div class="panel-card" id="tab-shows" style="display:none;">
+      <table class="data-table">
+        <thead>
+          <tr><th>Movie</th><th>Theatre &amp; City</th><th>Date &amp; Time</th><th>Format</th><th>Occupancy</th><th>Prices (S/G/P)</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="shows-tbody"><tr><td colspan="7">Loading...</td></tr></tbody>
+      </table>
+    </div>
+
+    <div class="panel-card" id="tab-bookings" style="display:none;">
+      <table class="data-table">
+        <thead>
+          <tr><th>Booking ID</th><th>Customer</th><th>Movie &amp; Show</th><th>Seats</th><th>Amount</th><th>Status</th><th>SNS</th></tr>
+        </thead>
+        <tbody id="bookings-tbody"><tr><td colspan="7">Loading...</td></tr></tbody>
+      </table>
+    </div>
+
+    <div class="panel-card" id="tab-notifications" style="display:none;">
+      <table class="data-table">
+        <thead>
+          <tr><th>Event</th><th>Recipient</th><th>Subject</th><th>Mode</th><th>Status</th><th>Timestamp</th></tr>
+        </thead>
+        <tbody id="notifications-tbody"><tr><td colspan="6">Loading...</td></tr></tbody>
+      </table>
+    </div>
+
+    <div class="panel-card" id="tab-system" style="display:none;">
+      <h3 style="margin-bottom:14px;">Runtime &amp; AWS Configuration</h3>
+      <div id="system-info-grid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px,1fr)); gap:14px;"></div>
+    </div>
+  </div>
+</section>
+
+<!-- Add/Edit Movie Modal -->
+<div class="modal-backdrop" id="movie-modal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 id="movie-modal-title">Add New Movie</h3>
+      <button type="button" class="btn btn-secondary btn-sm" id="close-movie-modal">&times;</button>
+    </div>
+    <form id="movie-form" style="display:flex; flex-direction:column; gap:12px;">
+      <input type="hidden" id="m-id" />
+      <div class="form-group"><label>Title *</label><input id="m-title" class="form-control" required /></div>
+      <div class="form-group"><label>Tagline</label><input id="m-tagline" class="form-control" /></div>
+      <div class="form-grid-2">
+        <div class="form-group"><label>Genres (comma-separated)</label><input id="m-genre" class="form-control" placeholder="Sci-Fi, Action" required /></div>
+        <div class="form-group"><label>Languages (comma-separated)</label><input id="m-lang" class="form-control" placeholder="English, Hindi" required /></div>
+      </div>
+      <div class="form-grid-2">
+        <div class="form-group"><label>Formats (comma-separated)</label><input id="m-formats" class="form-control" placeholder="2D, IMAX 3D" required /></div>
+        <div class="form-group"><label>Director</label><input id="m-director" class="form-control" /></div>
+      </div>
+      <div class="form-grid-2">
+        <div class="form-group"><label>Duration (mins)</label><input id="m-duration" type="number" class="form-control" value="130" min="40" required /></div>
+        <div class="form-group"><label>Base Price (₹)</label><input id="m-price" type="number" class="form-control" value="200" min="100" required /></div>
+      </div>
+      <div class="form-grid-2">
+        <div class="form-group"><label>Rating (1-10)</label><input id="m-rating" type="number" step="0.1" min="1" max="10" class="form-control" value="8.5" /></div>
+        <div class="form-group">
+          <label>Status</label>
+          <select id="m-status" class="form-control">
+            <option value="now_showing">Now Showing</option>
+            <option value="coming_soon">Coming Soon</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-grid-2">
+        <div class="form-group"><label>Certificate</label><select id="m-cert" class="form-control"><option>U</option><option selected>UA</option><option>A</option></select></div>
+        <div class="form-group"><label>Release Date</label><input id="m-release" type="date" class="form-control" /></div>
+      </div>
+      <div class="form-group"><label>Poster URL</label><input id="m-poster" class="form-control" value="/static/images/astral_horizon.jpg" /></div>
+      <div class="form-group"><label>Cast (comma-separated)</label><input id="m-cast" class="form-control" placeholder="Actor 1, Actor 2" /></div>
+      <div class="form-group"><label>Synopsis</label><textarea id="m-synopsis" rows="3" class="form-control"></textarea></div>
+      <button type="submit" class="btn btn-primary btn-block" id="m-save-btn">Save Movie</button>
+    </form>
+  </div>
+</div>
+
+<!-- Schedule Show Modal -->
+<div class="modal-backdrop" id="show-modal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>Schedule New Show</h3>
+      <button type="button" class="btn btn-secondary btn-sm" id="close-show-modal">&times;</button>
+    </div>
+    <form id="show-form" style="display:flex; flex-direction:column; gap:12px;">
+      <div class="form-group"><label>Movie *</label><select id="s-movie" class="form-control" required></select></div>
+      <div class="form-group">
+        <label>Theatre *</label>
+        <select id="s-theatre" class="form-control" required>
+          {% for t in theatres %}
+            <option value="{{ t.theatre_id }}">{{ t.name }} ({{ t.city }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-grid-2">
+        <div class="form-group"><label>Date *</label><input id="s-date" type="date" class="form-control" required /></div>
+        <div class="form-group"><label>Time *</label><input id="s-time" class="form-control" placeholder="07:30 PM" value="07:30 PM" required /></div>
+      </div>
+      <div class="form-grid-2">
+        <div class="form-group"><label>Screen</label><input id="s-screen" class="form-control" value="Screen 1 - IMAX" /></div>
+        <div class="form-group"><label>Format</label><select id="s-format" class="form-control"><option>2D</option><option>3D</option><option>IMAX 3D</option><option>Dolby Atmos</option><option>4DX</option></select></div>
+      </div>
+      <div class="form-grid-2" style="grid-template-columns:repeat(3,1fr);">
+        <div class="form-group"><label>Silver ₹</label><input id="s-reg" type="number" class="form-control" value="180" /></div>
+        <div class="form-group"><label>Gold ₹</label><input id="s-exec" type="number" class="form-control" value="280" /></div>
+        <div class="form-group"><label>Platinum ₹</label><input id="s-vip" type="number" class="form-control" value="420" /></div>
+      </div>
+      <button type="submit" class="btn btn-gold btn-block">Create Showtime</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+let cachedMovies = [];
+
+async function loadAllAdminData() {
+  try {
+    const [statsRes, moviesRes, showsRes, bookingsRes, ntfRes] = await Promise.all([
+      MovieMagic.api("/api/admin/stats"),
+      MovieMagic.api("/api/movies"),
+      MovieMagic.api("/api/shows"),
+      MovieMagic.api("/api/bookings?scope=all"),
+      MovieMagic.api("/api/notifications?scope=all"),
+    ]);
+
+    const s = statsRes.stats;
+    document.getElementById("kpi-revenue").textContent = MovieMagic.inr(s.total_revenue);
+    document.getElementById("kpi-tickets").textContent = s.tickets_sold;
+    document.getElementById("kpi-bookings-sub").textContent = `${s.confirmed_bookings} confirmed / ${s.cancelled_bookings} cancelled`;
+    document.getElementById("kpi-movies").textContent = s.total_movies;
+    document.getElementById("kpi-shows-sub").textContent = `${s.total_shows} scheduled shows`;
+    document.getElementById("kpi-occupancy").textContent = `${s.avg_occupancy_pct}%`;
+    document.getElementById("kpi-sns").textContent = s.notifications_sent;
+
+    cachedMovies = moviesRes.movies || [];
+    const sMovieSel = document.getElementById("s-movie");
+    sMovieSel.innerHTML = cachedMovies.map(m => `<option value="${MovieMagic.esc(m.movie_id)}">${MovieMagic.esc(m.title)}</option>`).join("");
+
+    // Movies Table
+    document.getElementById("movies-tbody").innerHTML = cachedMovies.map(m => `
+      <tr>
+        <td>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <img src="${MovieMagic.esc(m.poster_url)}" style="width:36px; height:52px; object-fit:cover; border-radius:6px;" />
+            <div><strong>${MovieMagic.esc(m.title)}</strong><div style="font-size:0.74rem; color:var(--text-muted);">${MovieMagic.esc(m.movie_id)}</div></div>
+          </div>
+        </td>
+        <td>${MovieMagic.esc((m.genre || []).join(", "))}</td>
+        <td>${MovieMagic.esc((m.formats || []).join(", "))}</td>
+        <td>&#9733; ${MovieMagic.esc(m.rating)}</td>
+        <td><span class="badge ${m.status === "now_showing" ? "badge-green" : "badge-gold"}">${MovieMagic.esc(m.status)}</span></td>
+        <td>${MovieMagic.inr(m.base_price)}</td>
+        <td style="white-space:nowrap;">
+          <button class="btn btn-secondary btn-sm" onclick="editMovie('${MovieMagic.esc(m.movie_id)}')">Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteMovie('${MovieMagic.esc(m.movie_id)}','${MovieMagic.esc(m.title)}')">Delete</button>
+        </td>
+      </tr>
+    `).join("") || `<tr><td colspan="7">No movies yet.</td></tr>`;
+
+    // Shows Table (first 60 for snappy display)
+    const shows = (showsRes.shows || []).slice(0, 60);
+    document.getElementById("shows-tbody").innerHTML = shows.map(sh => `
+      <tr>
+        <td><strong>${MovieMagic.esc(sh.movie_title)}</strong></td>
+        <td>${MovieMagic.esc(sh.theatre_name)}<div style="font-size:0.74rem; color:var(--text-muted);">${MovieMagic.esc(sh.city)} &bull; ${MovieMagic.esc(sh.screen_name)}</div></td>
+        <td>${MovieMagic.esc(sh.show_date)}<div style="font-size:0.78rem; color:var(--accent-cyan);">${MovieMagic.esc(sh.show_time)}</div></td>
+        <td>${MovieMagic.esc(sh.format)}</td>
+        <td><span class="badge ${sh.occupancy_pct >= 75 ? "badge-crimson" : sh.occupancy_pct >= 45 ? "badge-amber" : "badge-green"}">${sh.booked_count}/${sh.total_seats} (${sh.occupancy_pct}%)</span></td>
+        <td>₹${sh.seat_prices.regular} / ₹${sh.seat_prices.executive} / ₹${sh.seat_prices.vip}</td>
+        <td><button class="btn btn-danger btn-sm" onclick="deleteShow('${MovieMagic.esc(sh.show_id)}')">Remove</button></td>
+      </tr>
+    `).join("") || `<tr><td colspan="7">No shows scheduled.</td></tr>`;
+
+    // Bookings Table
+    const bookings = bookingsRes.bookings || [];
+    document.getElementById("bookings-tbody").innerHTML = bookings.map(b => `
+      <tr>
+        <td><a href="/booking/${MovieMagic.esc(b.booking_id)}" style="color:var(--accent-cyan); font-weight:600;">${MovieMagic.esc(b.booking_id)}</a></td>
+        <td>${MovieMagic.esc(b.user_name)}<div style="font-size:0.74rem; color:var(--text-muted);">${MovieMagic.esc(b.user_email)}</div></td>
+        <td><strong>${MovieMagic.esc(b.movie_title)}</strong><div style="font-size:0.74rem; color:var(--text-muted);">${MovieMagic.esc(b.theatre_name)} &bull; ${MovieMagic.esc(b.show_date)} ${MovieMagic.esc(b.show_time)}</div></td>
+        <td>${MovieMagic.esc((b.seats || []).join(", "))}</td>
+        <td><strong>${MovieMagic.inr(b.total_amount)}</strong></td>
+        <td><span class="badge ${b.status === "CONFIRMED" ? "badge-green" : "badge-red"}">${MovieMagic.esc(b.status)}</span></td>
+        <td><span class="badge badge-gold">${MovieMagic.esc(b.sns_status)}</span></td>
+      </tr>
+    `).join("") || `<tr><td colspan="7">No bookings yet.</td></tr>`;
+
+    // SNS Logs Table
+    const ntfs = ntfRes.notifications || [];
+    document.getElementById("notifications-tbody").innerHTML = ntfs.map(n => `
+      <tr>
+        <td><span class="badge badge-cyan">${MovieMagic.esc(n.event_type)}</span></td>
+        <td>${MovieMagic.esc(n.recipient)}</td>
+        <td>${MovieMagic.esc(n.subject)}</td>
+        <td>${MovieMagic.esc(n.delivery_mode)}</td>
+        <td><span class="badge ${n.status === "DELIVERED" ? "badge-green" : "badge-amber"}">${MovieMagic.esc(n.status)}</span></td>
+        <td style="font-size:0.78rem; color:var(--text-muted);">${MovieMagic.formatDateTime(n.timestamp)}</td>
+      </tr>
+    `).join("") || `<tr><td colspan="6">No notifications logged yet.</td></tr>`;
+
+    // System Health
+    const sys = statsRes.system;
+    const tableList = Object.entries(sys.tables || {}).map(([k, v]) => `<div><strong>${MovieMagic.esc(k)}:</strong> <code>${MovieMagic.esc(v)}</code></div>`).join("");
+    document.getElementById("system-info-grid").innerHTML = `
+      <div class="kpi-card"><div class="kpi-label">Runtime Mode</div><div style="font-weight:700; margin-top:6px;">${MovieMagic.esc(sys.mode_label)}</div><div class="kpi-sub">${MovieMagic.esc(sys.database)}</div></div>
+      <div class="kpi-card"><div class="kpi-label">AWS SNS Dispatch</div><div style="font-weight:700; margin-top:6px;">${MovieMagic.esc(sys.notifications)}</div><div class="kpi-sub">Topic Configured: ${sys.sns_topic_configured ? "Yes" : "No (Local Simulation)"}</div></div>
+      <div class="kpi-card"><div class="kpi-label">AWS SDK / Region</div><div style="font-weight:700; margin-top:6px;">Boto3: ${sys.boto3_installed ? "Installed" : "Missing"}</div><div class="kpi-sub">Region: ${MovieMagic.esc(sys.aws_region)}</div></div>
+      <div class="kpi-card"><div class="kpi-label">DynamoDB Table Mapping</div><div style="font-size:0.8rem; margin-top:8px; display:flex; flex-direction:column; gap:4px;">${tableList}</div></div>
+    `;
+  } catch (err) {
+    MovieMagic.toast(err.message, "error");
+  }
+}
+
+window.editMovie = function(id) {
+  const m = cachedMovies.find(x => x.movie_id === id);
+  if (!m) return;
+  document.getElementById("movie-modal-title").textContent = `Edit Movie — ${m.title}`;
+  document.getElementById("m-id").value = m.movie_id;
+  document.getElementById("m-title").value = m.title || "";
+  document.getElementById("m-tagline").value = m.tagline || "";
+  document.getElementById("m-genre").value = (m.genre || []).join(", ");
+  document.getElementById("m-lang").value = (m.language || []).join(", ");
+  document.getElementById("m-formats").value = (m.formats || []).join(", ");
+  document.getElementById("m-director").value = m.director || "";
+  document.getElementById("m-duration").value = m.duration_mins || 120;
+  document.getElementById("m-price").value = m.base_price || 200;
+  document.getElementById("m-rating").value = m.rating || 8.0;
+  document.getElementById("m-status").value = m.status || "now_showing";
+  document.getElementById("m-cert").value = m.certificate || "UA";
+  document.getElementById("m-release").value = m.release_date || "";
+  document.getElementById("m-poster").value = m.poster_url || "";
+  document.getElementById("m-cast").value = (m.cast || []).join(", ");
+  document.getElementById("m-synopsis").value = m.synopsis || "";
+  document.getElementById("movie-modal").classList.add("open");
+};
+
+window.deleteMovie = async function(id, title) {
+  if (!confirm(`Delete "${title}" and all its scheduled shows?`)) return;
+  try {
+    await MovieMagic.api(`/api/movies/${id}`, { method: "DELETE" });
+    MovieMagic.toast("Movie removed.", "success");
+    loadAllAdminData();
+  } catch (err) { MovieMagic.toast(err.message, "error"); }
+};
+
+window.deleteShow = async function(id) {
+  if (!confirm(`Remove show ${id}?`)) return;
+  try {
+    await MovieMagic.api(`/api/shows/${id}`, { method: "DELETE" });
+    MovieMagic.toast("Show removed.", "success");
+    loadAllAdminData();
+  } catch (err) { MovieMagic.toast(err.message, "error"); }
+};
+
+document.addEventListener("DOMContentLoaded", () => {
+  // Tab switching
+  const tabBtns = document.querySelectorAll("#admin-tabs .pill-btn");
+  tabBtns.forEach(btn => {
+    btn.addEventListener("click", () => {
+      tabBtns.forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      ["movies", "shows", "bookings", "notifications", "system"].forEach(t => {
+        document.getElementById(`tab-${t}`).style.display = t === btn.dataset.tab ? "block" : "none";
+      });
+    });
+  });
+
+  // Movie modal
+  const movieModal = document.getElementById("movie-modal");
+  document.getElementById("open-add-movie").addEventListener("click", () => {
+    document.getElementById("movie-modal-title").textContent = "Add New Movie";
+    document.getElementById("movie-form").reset();
+    document.getElementById("m-id").value = "";
+    document.getElementById("m-poster").value = "/static/images/astral_horizon.jpg";
+    movieModal.classList.add("open");
+  });
+  document.getElementById("close-movie-modal").addEventListener("click", () => movieModal.classList.remove("open"));
+  document.getElementById("movie-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const id = document.getElementById("m-id").value;
+    const payload = {
+      title: document.getElementById("m-title").value.trim(),
+      tagline: document.getElementById("m-tagline").value.trim(),
+      genre: document.getElementById("m-genre").value,
+      language: document.getElementById("m-lang").value,
+      formats: document.getElementById("m-formats").value,
+      director: document.getElementById("m-director").value.trim(),
+      duration_mins: Number(document.getElementById("m-duration").value),
+      base_price: Number(document.getElementById("m-price").value),
+      rating: Number(document.getElementById("m-rating").value),
+      status: document.getElementById("m-status").value,
+      certificate: document.getElementById("m-cert").value,
+      release_date: document.getElementById("m-release").value,
+      poster_url: document.getElementById("m-poster").value.trim(),
+      cast: document.getElementById("m-cast").value,
+      synopsis: document.getElementById("m-synopsis").value.trim(),
+    };
+    try {
+      if (id) {
+        await MovieMagic.api(`/api/movies/${id}`, { method: "PUT", body: JSON.stringify(payload) });
+        MovieMagic.toast("Movie updated!", "success");
+      } else {
+        await MovieMagic.api("/api/movies", { method: "POST", body: JSON.stringify(payload) });
+        MovieMagic.toast("Movie added!", "success");
+      }
+      movieModal.classList.remove("open");
+      loadAllAdminData();
+    } catch (err) { MovieMagic.toast(err.message, "error"); }
+  });
+
+  // Show modal
+  const showModal = document.getElementById("show-modal");
+  document.getElementById("s-date").value = new Date().toISOString().split("T")[0];
+  document.getElementById("open-add-show").addEventListener("click", () => showModal.classList.add("open"));
+  document.getElementById("close-show-modal").addEventListener("click", () => showModal.classList.remove("open"));
+  document.getElementById("show-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    try {
+      await MovieMagic.api("/api/shows", {
+        method: "POST",
+        body: JSON.stringify({
+          movie_id: document.getElementById("s-movie").value,
+          theatre_id: document.getElementById("s-theatre").value,
+          show_date: document.getElementById("s-date").value,
+          show_time: document.getElementById("s-time").value.trim(),
+          screen_name: document.getElementById("s-screen").value.trim(),
+          format: document.getElementById("s-format").value,
+          regular_price: Number(document.getElementById("s-reg").value),
+          executive_price: Number(document.getElementById("s-exec").value),
+          vip_price: Number(document.getElementById("s-vip").value),
+        }),
+      });
+      MovieMagic.toast("Show scheduled!", "success");
+      showModal.classList.remove("open");
+      loadAllAdminData();
+    } catch (err) { MovieMagic.toast(err.message, "error"); }
+  });
+
+  loadAllAdminData();
+});
+</script>
+{% endblock %}

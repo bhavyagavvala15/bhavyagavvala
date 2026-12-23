@@ -1,0 +1,23 @@
+# Virtual environment
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environment variables (never commit real config/ARNs)
+.env
+.env.local
+
+# Local demo runtime state (keep template or regenerate automatically)
+instance/*.tmp
+instance/demo_data.json
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
