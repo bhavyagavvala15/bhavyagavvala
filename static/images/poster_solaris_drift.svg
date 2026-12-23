@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" width="600" height="900">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#060b18"/>
+      <stop offset="40%" stop-color="#0e243d"/>
+      <stop offset="72%" stop-color="#1d4c63"/>
+      <stop offset="100%" stop-color="#07101c"/>
+    </linearGradient>
+    <radialGradient id="planetGlow" cx="52%" cy="34%" r="42%">
+      <stop offset="0%" stop-color="#ffd580" stop-opacity="0.9"/>
+      <stop offset="35%" stop-color="#e8943a" stop-opacity="0.45"/>
+      <stop offset="70%" stop-color="#2a6e82" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#060b18" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="planet" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#ffe19e"/>
+      <stop offset="42%" stop-color="#d4853b"/>
+      <stop offset="78%" stop-color="#5e2e24"/>
+      <stop offset="100%" stop-color="#14111d"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ffdfa0" stop-opacity="0.0"/>
+      <stop offset="22%" stop-color="#ffdfa0" stop-opacity="0.55"/>
+      <stop offset="50%" stop-color="#ffeec2" stop-opacity="0.85"/>
+      <stop offset="78%" stop-color="#d18b42" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#d18b42" stop-opacity="0.0"/>
+    </linearGradient>
+    <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1f495c"/>
+      <stop offset="100%" stop-color="#070d16"/>
+    </linearGradient>
+    <linearGradient id="crystal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#7ff7ff" stop-opacity="0.9"/>
+      <stop offset="55%" stop-color="#2894a8" stop-opacity="0.6"/>
+      <stop offset="100%" stop-color="#0a2838" stop-opacity="0.9"/>
+    </linearGradient>
+    <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#05080f" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#05080f" stop-opacity="0.92"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="900" fill="url(#sky)"/>
+  <circle cx="315" cy="300" r="320" fill="url(#planetGlow)"/>
+  <g fill="#ffffff" opacity="0.85">
+    <circle cx="68" cy="74" r="1.4"/><circle cx="142" cy="128" r="1"/><circle cx="215" cy="52" r="1.6"/>
+    <circle cx="480" cy="86" r="1.5"/><circle cx="534" cy="150" r="1.2"/><circle cx="96" cy="240" r="1"/>
+    <circle cx="420" cy="60" r="1"/><circle cx="525" cy="260" r="1.5"/><circle cx="38" cy="160" r="1.2"/>
+    <circle cx="268" cy="108" r="0.9"/><circle cx="496" cy="40" r="0.9"/><circle cx="566" cy="214" r="1.1"/>
+  </g>
+  <g transform="rotate(-18 310 295)">
+    <ellipse cx="310" cy="295" rx="260" ry="44" fill="none" stroke="url(#ring)" stroke-width="26" opacity="0.65"/>
+    <ellipse cx="310" cy="295" rx="225" ry="34" fill="none" stroke="#fff3d1" stroke-width="3" opacity="0.4"/>
+  </g>
+  <circle cx="310" cy="295" r="142" fill="url(#planet)"/>
+  <g opacity="0.22" fill="#2c1816">
+    <ellipse cx="310" cy="255" rx="135" ry="12"/>
+    <ellipse cx="310" cy="315" rx="138" ry="16"/>
+    <ellipse cx="310" cy="355" rx="118" ry="10"/>
+  </g>
+  <g transform="rotate(-18 310 295)">
+    <path d="M50 295 A260 44 0 0 0 570 295" fill="none" stroke="url(#ring)" stroke-width="26" opacity="0.82"/>
+    <path d="M85 295 A225 34 0 0 0 535 295" fill="none" stroke="#fff5dc" stroke-width="3" opacity="0.55"/>
+  </g>
+  <!-- Distant crystal ridge -->
+  <polygon points="0,630 85,540 165,610 250,515 335,585 440,498 540,575 600,520 600,900 0,900" fill="#0d2938"/>
+  <!-- Crystals -->
+  <polygon points="48,720 82,565 112,725" fill="url(#crystal)"/>
+  <polygon points="102,735 128,625 148,740" fill="#3bb6c4" opacity="0.7"/>
+  <polygon points="478,735 516,540 558,740" fill="url(#crystal)"/>
+  <polygon points="442,740 468,615 488,740" fill="#4bd0de" opacity="0.65"/>
+  <!-- Ground horizon -->
+  <path d="M0,695 Q180,640 315,672 T600,660 L600,900 L0,900 Z" fill="url(#ground)"/>
+  <path d="M0,765 Q240,710 600,745 L600,900 L0,900 Z" fill="#081320"/>
+  <!-- Glowing beacon path -->
+  <ellipse cx="305" cy="705" rx="95" ry="12" fill="#77eef5" opacity="0.22"/>
+  <!-- Lone astronaut silhouette -->
+  <g transform="translate(278,568)">
+    <ellipse cx="22" cy="142" rx="34" ry="8" fill="#03070d" opacity="0.75"/>
+    <rect x="8" y="34" width="28" height="44" rx="10" fill="#09131f"/>
+    <rect x="-2" y="42" width="14" height="28" rx="6" fill="#0d1b2c"/>
+    <circle cx="22" cy="20" r="15" fill="#102133"/>
+    <path d="M12,18 Q22,11 32,18 Q32,26 22,26 Q12,26 12,18 Z" fill="#ffc971"/>
+    <path d="M13,75 L8,136 L19,136 L22,94 L27,136 L38,136 L31,75 Z" fill="#09131f"/>
+    <line x1="36" y1="42" x2="54" y2="26" stroke="#8df7ff" stroke-width="2" opacity="0.7"/>
+    <circle cx="54" cy="26" r="4" fill="#fff2cc"/>
+  </g>
+  <rect y="640" width="600" height="260" fill="url(#fade)"/>
+</svg>

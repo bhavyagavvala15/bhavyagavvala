@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}{{ movie.title }} — Movie Magic{% endblock %}
+
+{% block content %}
+<div class="container" data-movie-id="{{ movie.movie_id }}" id="movieDetailRoot">
+  <div style="margin-top: 18px;">
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('index') }}">← Back to Movies</a>
+  </div>
+
+  <section class="detail-hero">
+    <div class="detail-poster">
+      <img src="{{ movie.poster_url }}" alt="{{ movie.title }} poster" />
+    </div>
+    <div class="detail-info">
+      <div class="hero-meta" style="margin-bottom: 10px;">
+        {% if movie.rating and movie.rating > 0 %}
+        <span class="chip gold">★ {{ movie.rating }} / 10 ({{ movie.votes }})</span>
+        {% else %}
+        <span class="chip gold">Coming Soon • {{ movie.votes }}</span>
+        {% endif %}
+        <span class="chip">{{ movie.certificate }}</span>
+        <span class="chip">{{ movie.language }}</span>
+        <span class="chip">{{ movie.duration_mins }} min</span>
+      </div>
+      <h1>{{ movie.title }}</h1>
+      <p class="detail-tagline">"{{ movie.tagline }}"</p>
+      <div class="hero-meta" style="margin-bottom: 12px;">
+        <span class="chip crimson">{{ movie.genre }}</span>
+        {% for fmt in movie.formats %}
+        <span class="chip">{{ fmt }}</span>
+        {% endfor %}
+        <span class="chip">Release: {{ movie.release_date }}</span>
+      </div>
+      <p class="detail-synopsis">{{ movie.synopsis }}</p>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+        <a class="btn btn-primary" href="#showtimesSection">Choose Showtime</a>
+        <a class="btn btn-ghost" href="{{ movie.trailer_url }}" target="_blank" rel="noopener noreferrer">Watch Trailer ↗</a>
+      </div>
+      <div class="crew-grid">
+        <div class="crew-box">
+          <span>Director</span>
+          <strong>{{ movie.director }}</strong>
+        </div>
+        <div class="crew-box" style="grid-column: span 2;">
+          <span>Starring</span>
+          <strong>{{ movie.cast | join(', ') }}</strong>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="showtimesSection">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">Select Date, Theatre & Showtime</h2>
+        <p class="section-subtitle">Color-coded availability updates live from the database.</p>
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <select class="select" id="detailCityFilter" style="width: 170px;">
+          <option value="All Cities">All Cities</option>
+        </select>
+        <select class="select" id="detailFormatFilter" style="width: 140px;">
+          <option value="all">All Formats</option>
+          {% for fmt in movie.formats %}
+          <option value="{{ fmt }}">{{ fmt }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <div class="date-tabs" id="dateTabs"></div>
+    <div id="theatresShowList"></div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    if (window.MovieMagic && MovieMagic.initMovieDetailPage) {
+      MovieMagic.initMovieDetailPage("{{ movie.movie_id }}");
+    }
+  });
+</script>
+{% endblock %}

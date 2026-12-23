@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}Select Seats — {{ movie.title if movie else 'Booking' }} | Movie Magic{% endblock %}
+
+{% block content %}
+<div class="container" id="bookingRoot" data-show-id="{{ show.show_id }}">
+  <div style="margin-top: 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+    <a class="btn btn-ghost btn-sm" href="/movies/{{ show.movie_id }}">← Back to Showtimes</a>
+    <span class="chip teal">{{ show.show_date }} • {{ show.show_time }} • {{ show.format }}</span>
+  </div>
+
+  <div class="booking-layout">
+    <!-- Interactive Seat Map -->
+    <section class="seat-card">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 12px;">
+        <div>
+          <h1 style="margin: 0; font-size: 1.5rem;">{{ movie.title if movie else 'Movie' }}</h1>
+          <p style="margin: 3px 0 0; color: var(--text-muted); font-size: 0.9rem;">
+            {{ show.theatre_name }}, {{ show.city }} • {{ show.screen_name }}
+          </p>
+        </div>
+        <span class="chip gold" id="seatsAvailableBadge">Loading availability...</span>
+      </div>
+
+      <div class="screen-indicator">
+        <div class="screen-curve"></div>
+        <span>All eyes this way — screen</span>
+      </div>
+
+      <div class="seat-map-scroll" id="seatMapContainer">
+        <div class="empty-state">Loading live seat map...</div>
+      </div>
+
+      <div class="seat-legend">
+        <span class="legend-item"><span class="legend-swatch" style="background: rgba(245,184,65,0.14); border-color: rgba(245,184,65,0.6);"></span>Recliner</span>
+        <span class="legend-item"><span class="legend-swatch" style="background: rgba(88,166,255,0.14); border-color: rgba(88,166,255,0.6);"></span>Prime</span>
+        <span class="legend-item"><span class="legend-swatch" style="background: rgba(45,212,191,0.14); border-color: rgba(45,212,191,0.6);"></span>Regular</span>
+        <span class="legend-item"><span class="legend-swatch" style="background: #e53953; border-color: #ff8296;"></span>Selected</span>
+        <span class="legend-item"><span class="legend-swatch" style="background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.15);"></span>Booked</span>
+      </div>
+    </section>
+
+    <!-- Booking Summary Sidebar -->
+    <aside class="summary-card">
+      <h2>Booking Summary</h2>
+      {% if movie %}
+      <div class="summary-movie">
+        <img src="{{ movie.poster_url }}" alt="{{ movie.title }}" />
+        <div>
+          <strong style="display: block; font-size: 1rem;">{{ movie.title }}</strong>
+          <div style="font-size: 0.8rem; color: var(--text-muted);">{{ movie.certificate }} • {{ show.language }} • {{ show.format }}</div>
+          <div style="font-size: 0.8rem; color: var(--gold); margin-top: 4px;">{{ show.show_date }} | {{ show.show_time }}</div>
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="summary-row">
+        <span>Selected Seats</span>
+        <strong id="selectedSeatsText">None</strong>
+      </div>
+      <div id="seatBreakdownList" style="margin: 8px 0 12px;"></div>
+
+      <div class="promo-row">
+        <input class="input" type="text" id="promoCodeInput" placeholder="Promo code (e.g. MAGIC10)" style="padding: 9px 12px; text-transform: uppercase;" />
+        <button class="btn btn-ghost btn-sm" id="applyPromoBtn" type="button">Apply</button>
+      </div>
+      <div class="promo-hints">
+        {% for code, info in promo_codes.items() %}
+        <button class="promo-chip" type="button" data-promo="{{ code }}" title="{{ info.label }}">{{ code }}</button>
+        {% endfor %}
+      </div>
+      <div id="promoFeedback" style="font-size: 0.8rem; margin-bottom: 10px;"></div>
+
+      <div class="summary-row">
+        <span>Ticket Subtotal</span>
+        <strong id="subtotalAmount">₹0</strong>
+      </div>
+      <div class="summary-row">
+        <span>Convenience Fee (5%)</span>
+        <strong id="feeAmount">₹0</strong>
+      </div>
+      <div class="summary-row discount hidden" id="discountRow">
+        <span>Promo Discount</span>
+        <strong id="discountAmount">-₹0</strong>
+      </div>
+      <div class="summary-row total">
+        <span>Total Payable</span>
+        <strong id="totalAmount">₹0</strong>
+      </div>
+
+      <div class="form-group" style="margin-top: 16px;">
+        <label class="form-label" for="paymentMethod">Payment Method (Simulated Checkout)</label>
+        <select class="select" id="paymentMethod">
+          <option value="UPI">UPI</option>
+          <option value="Credit / Debit Card">Credit / Debit Card</option>
+          <option value="Net Banking">Net Banking</option>
+          <option value="Movie Magic Wallet">Movie Magic Wallet</option>
+        </select>
+      </div>
+
+      {% if current_user %}
+      <button class="btn btn-primary btn-lg" id="confirmBookingBtn" type="button" style="width: 100%;" disabled>
+        Select Seats to Book
+      </button>
+      <p style="font-size: 0.78rem; color: var(--text-dim); margin: 10px 0 0; text-align: center;">
+        Confirmation will be sent to <strong>{{ current_user.email }}</strong> via {{ 'Amazon SNS' if sns_mode == 'aws' else 'Simulated SNS' }}.
+      </p>
+      {% else %}
+      <a class="btn btn-gold btn-lg" href="{{ url_for('auth_page', next=request.path) }}" style="width: 100%;">
+        Sign In to Confirm Booking
+      </a>
+      <p style="font-size: 0.78rem; color: var(--text-dim); margin: 10px 0 0; text-align: center;">
+        Create a free account to lock seats & receive instant e-tickets.
+      </p>
+      {% endif %}
+    </aside>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    if (window.MovieMagic && MovieMagic.initBookingPage) {
+      MovieMagic.initBookingPage("{{ show.show_id }}");
+    }
+  });
+</script>
+{% endblock %}

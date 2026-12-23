@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block title %}Movie Magic — Book Movie Tickets Instantly{% endblock %}
+
+{% block content %}
+<div class="container">
+  <!-- Featured Hero Banner -->
+  <section class="hero" id="heroBanner">
+    <img class="hero-bg" id="heroBg" src="/static/images/hero_cinema.svg" alt="Featured movie banner" />
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <span class="hero-eyebrow">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2 2 9.3l6.9-1z"/></svg>
+        Featured Release
+      </span>
+      <h1 id="heroTitle">Solaris Drift</h1>
+      <p id="heroSynopsis">Skip the weekend queue. Discover movies playing in your city, pick your exact seats in real time, and get instant e-ticket confirmation via Amazon SNS.</p>
+      <div class="hero-meta" id="heroMeta">
+        <span class="chip gold">8.9 / 10</span>
+        <span class="chip">Sci-Fi</span>
+        <span class="chip">IMAX • 3D • 2D</span>
+        <span class="chip teal">Instant Confirmation</span>
+      </div>
+      <div class="hero-actions">
+        <a class="btn btn-primary btn-lg" id="heroBookBtn" href="/movies/MOV-SOLARIS">Book Tickets</a>
+        <a class="btn btn-ghost btn-lg" href="#now-showing">Explore All Shows</a>
+      </div>
+    </div>
+    <div class="hero-dots" id="heroDots"></div>
+  </section>
+
+  <!-- Search & Filters -->
+  <section class="filter-panel" aria-label="Search and filter movies">
+    <div class="search-input-wrap">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>
+      </svg>
+      <input class="input" type="text" id="movieSearch" placeholder="Search movies, genres, actors, directors..." />
+    </div>
+    <select class="select" id="genreFilter" aria-label="Filter by genre">
+      <option value="all">All Genres</option>
+      <option value="Sci-Fi">Sci-Fi</option>
+      <option value="Action Thriller">Action Thriller</option>
+      <option value="Adventure Drama">Adventure Drama</option>
+      <option value="Romance">Romance</option>
+      <option value="Mystery">Mystery</option>
+      <option value="Animation">Animation</option>
+      <option value="Drama">Drama</option>
+    </select>
+    <select class="select" id="languageFilter" aria-label="Filter by language">
+      <option value="all">All Languages</option>
+      <option value="English">English</option>
+      <option value="Hindi">Hindi</option>
+      <option value="Telugu">Telugu</option>
+      <option value="Tamil">Tamil</option>
+    </select>
+    <select class="select" id="formatFilter" aria-label="Filter by format">
+      <option value="all">All Formats</option>
+      <option value="IMAX">IMAX</option>
+      <option value="3D">3D</option>
+      <option value="4DX">4DX</option>
+      <option value="2D">2D</option>
+    </select>
+    <button class="btn btn-ghost" id="clearFiltersBtn" type="button">Reset</button>
+  </section>
+
+  <!-- Now Showing -->
+  <section class="section" id="now-showing">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">Now Showing</h2>
+        <p class="section-subtitle" id="nowShowingSubtitle">Loading shows across Movie Magic theatres...</p>
+      </div>
+      <span class="chip gold" id="resultCountChip">— Movies</span>
+    </div>
+    <div class="movie-grid" id="nowShowingGrid"></div>
+  </section>
+
+  <!-- Coming Soon -->
+  <section class="section" id="coming-soon">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">Coming Soon</h2>
+        <p class="section-subtitle">Upcoming releases — subscribe below for SNS drop alerts.</p>
+      </div>
+    </div>
+    <div class="movie-grid" id="comingSoonGrid"></div>
+  </section>
+
+  <!-- Theatres -->
+  <section class="section" id="theatres">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">Partner Theatres</h2>
+        <p class="section-subtitle">Premium screens with Dolby Atmos, IMAX Laser, and recliner lounges.</p>
+      </div>
+    </div>
+    <div class="feature-grid" id="theatresGrid"></div>
+  </section>
+
+  <!-- Cloud Platform Highlights -->
+  <section class="section">
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">Powered by AWS Cloud Architecture</h2>
+        <p class="section-subtitle">Built for weekend traffic surges, atomic seat locking, and instant ticket delivery.</p>
+      </div>
+    </div>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg>
+        </div>
+        <h3>Amazon DynamoDB</h3>
+        <p>Version-checked atomic seat reservations prevent double-booking during blockbuster launches.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v12H4z"/><path d="M22 6l-10 7L2 6"/></svg>
+        </div>
+        <h3>Amazon SNS Alerts</h3>
+        <p>Instant email notifications on ticket confirmation, seat cancellation, and account registration.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.4 9.7-8 11-4.6-1.3-8-6-8-11V6l8-4z"/><path d="M9 12l2 2 4-4"/></svg>
+        </div>
+        <h3>AWS IAM Instance Profile</h3>
+        <p>Zero hardcoded access keys. EC2 authenticates cleanly via least-privilege IAM roles.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="7" rx="2"/><rect x="2" y="13" width="20" height="7" rx="2"/><circle cx="6" cy="7.5" r="1"/><circle cx="6" cy="16.5" r="1"/></svg>
+        </div>
+        <h3>Amazon EC2 Ready</h3>
+        <p>Single-file Flask app with Gunicorn support and persistent Local Demo Mode fallback.</p>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    if (window.MovieMagic && MovieMagic.initHomePage) MovieMagic.initHomePage();
+  });
+</script>
+{% endblock %}

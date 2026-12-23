@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" width="600" height="900">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#04100d"/>
+      <stop offset="48%" stop-color="#0b241d"/>
+      <stop offset="100%" stop-color="#050b09"/>
+    </linearGradient>
+    <radialGradient id="spot" cx="50%" cy="28%" r="55%">
+      <stop offset="0%" stop-color="#45f5b3" stop-opacity="0.32"/>
+      <stop offset="55%" stop-color="#1d6e50" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#04100d" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="beam" x1="0.5" y1="0" x2="0.5" y2="1">
+      <stop offset="0%" stop-color="#d4ffe9" stop-opacity="0.28"/>
+      <stop offset="65%" stop-color="#38d99a" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#08241a" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="gem" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#b5ffe2"/>
+      <stop offset="42%" stop-color="#16c486"/>
+      <stop offset="100%" stop-color="#074d35"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fff0a8"/>
+      <stop offset="50%" stop-color="#d9a13b"/>
+      <stop offset="100%" stop-color="#6b4810"/>
+    </linearGradient>
+    <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#040a08" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#040a08" stop-opacity="0.93"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="900" fill="url(#bg)"/>
+  <rect width="600" height="900" fill="url(#spot)"/>
+  <!-- Overhead spotlight cone -->
+  <polygon points="245,0 355,0 500,660 100,660" fill="url(#beam)"/>
+  <!-- Vault circle lines -->
+  <circle cx="300" cy="360" r="245" fill="none" stroke="#c89a3e" stroke-width="2" opacity="0.2"/>
+  <circle cx="300" cy="360" r="205" fill="none" stroke="#2ed89a" stroke-width="1.5" stroke-dasharray="8 10" opacity="0.28"/>
+  <!-- Pedestal -->
+  <polygon points="185,595 415,595 450,740 150,740" fill="#0d1714"/>
+  <rect x="172" y="575" width="256" height="24" rx="4" fill="#172923"/>
+  <rect x="180" y="579" width="240" height="4" fill="#d9a13b" opacity="0.45"/>
+  <!-- Emerald diamond -->
+  <g transform="translate(300,375)">
+    <polygon points="0,-108 98,-26 0,118 -98,-26" fill="url(#gem)"/>
+    <polygon points="0,-108 42,-26 0,118 -42,-26" fill="#63ffd0" opacity="0.32"/>
+    <polygon points="-98,-26 98,-26 56,-84 -56,-84" fill="#a8ffe0" opacity="0.45"/>
+    <polygon points="0,-108 56,-84 42,-26 0,-26" fill="#ffffff" opacity="0.38"/>
+    <polygon points="-98,-26 -42,-26 0,118" fill="#08593d" opacity="0.5"/>
+    <circle cx="0" cy="-26" r="16" fill="#ffffff" opacity="0.45"/>
+  </g>
+  <!-- Antique golden key -->
+  <g transform="translate(175,515) rotate(-14)">
+    <circle cx="48" cy="34" r="30" fill="none" stroke="url(#gold)" stroke-width="12"/>
+    <circle cx="48" cy="34" r="14" fill="none" stroke="#fff2b8" stroke-width="2" opacity="0.55"/>
+    <rect x="74" y="27" width="160" height="14" rx="4" fill="url(#gold)"/>
+    <rect x="186" y="41" width="14" height="26" fill="url(#gold)"/>
+    <rect x="210" y="41" width="14" height="36" fill="url(#gold)"/>
+  </g>
+  <!-- Laser security lines -->
+  <g stroke="#ff385c" stroke-width="1.4" opacity="0.42">
+    <line x1="0" y1="210" x2="600" y2="510"/>
+    <line x1="0" y1="530" x2="600" y2="240"/>
+  </g>
+  <!-- Velvet sparkles -->
+  <g fill="#d7ffec" opacity="0.85">
+    <circle cx="240" cy="295" r="3"/><circle cx="368" cy="322" r="2.5"/><circle cx="298" cy="252" r="4"/>
+  </g>
+  <rect y="640" width="600" height="260" fill="url(#fade)"/>
+</svg>

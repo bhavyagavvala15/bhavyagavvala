@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 560" width="1440" height="560">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="0.6">
+      <stop offset="0%" stop-color="#05070e"/>
+      <stop offset="42%" stop-color="#0d1e30"/>
+      <stop offset="72%" stop-color="#1c4057"/>
+      <stop offset="100%" stop-color="#080f1a"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="72%" cy="46%" r="44%">
+      <stop offset="0%" stop-color="#ffd98a" stop-opacity="0.85"/>
+      <stop offset="30%" stop-color="#e08834" stop-opacity="0.38"/>
+      <stop offset="70%" stop-color="#206278" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#05070e" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="planet" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0%" stop-color="#ffe7ad"/>
+      <stop offset="42%" stop-color="#cf7c34"/>
+      <stop offset="80%" stop-color="#4e2620"/>
+      <stop offset="100%" stop-color="#0f0e1a"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ffe2a3" stop-opacity="0"/>
+      <stop offset="25%" stop-color="#ffe2a3" stop-opacity="0.5"/>
+      <stop offset="50%" stop-color="#fff4d4" stop-opacity="0.85"/>
+      <stop offset="75%" stop-color="#d48842" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#d48842" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="leftMask" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#07090f" stop-opacity="0.98"/>
+      <stop offset="46%" stop-color="#07090f" stop-opacity="0.82"/>
+      <stop offset="74%" stop-color="#07090f" stop-opacity="0.15"/>
+      <stop offset="100%" stop-color="#07090f" stop-opacity="0.25"/>
+    </linearGradient>
+    <linearGradient id="bottomMask" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#07090f" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#07090f" stop-opacity="0.95"/>
+    </linearGradient>
+  </defs>
+  <rect width="1440" height="560" fill="url(#bg)"/>
+  <ellipse cx="1040" cy="260" rx="520" ry="340" fill="url(#halo)"/>
+  <g fill="#ffffff" opacity="0.72">
+    <circle cx="520" cy="68" r="1.4"/><circle cx="640" cy="142" r="1.1"/><circle cx="770" cy="58" r="1.6"/>
+    <circle cx="1290" cy="94" r="1.4"/><circle cx="1370" cy="190" r="1.2"/><circle cx="1190" cy="48" r="1"/>
+    <circle cx="880" cy="92" r="1.1"/><circle cx="1310" cy="310" r="1.5"/><circle cx="690" cy="230" r="1"/>
+  </g>
+  <g transform="rotate(-14 1040 250)">
+    <ellipse cx="1040" cy="250" rx="340" ry="54" fill="none" stroke="url(#ring)" stroke-width="32" opacity="0.62"/>
+  </g>
+  <circle cx="1040" cy="250" r="175" fill="url(#planet)"/>
+  <g opacity="0.2" fill="#2a1514">
+    <ellipse cx="1040" cy="200" rx="164" ry="14"/>
+    <ellipse cx="1040" cy="272" rx="170" ry="18"/>
+    <ellipse cx="1040" cy="322" rx="142" ry="12"/>
+  </g>
+  <g transform="rotate(-14 1040 250)">
+    <path d="M700 250 A340 54 0 0 0 1380 250" fill="none" stroke="url(#ring)" stroke-width="32" opacity="0.82"/>
+  </g>
+  <polygon points="560,560 720,420 860,480 990,390 1120,470 1290,375 1440,455 1440,560" fill="#0b1f2e"/>
+  <polygon points="1165,560 1205,405 1236,560" fill="#2da7bd" opacity="0.55"/>
+  <rect width="1440" height="560" fill="url(#leftMask)"/>
+  <rect y="360" width="1440" height="200" fill="url(#bottomMask)"/>
+</svg>

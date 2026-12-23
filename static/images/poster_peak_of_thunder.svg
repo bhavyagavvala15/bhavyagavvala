@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" width="600" height="900">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0b1526"/>
+      <stop offset="38%" stop-color="#2a4566"/>
+      <stop offset="68%" stop-color="#d48c59"/>
+      <stop offset="100%" stop-color="#132030"/>
+    </linearGradient>
+    <radialGradient id="sunrise" cx="55%" cy="54%" r="42%">
+      <stop offset="0%" stop-color="#fff4cc" stop-opacity="0.95"/>
+      <stop offset="45%" stop-color="#f09c56" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#0b1526" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#070e18" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#070e18" stop-opacity="0.93"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="900" fill="url(#sky)"/>
+  <circle cx="330" cy="480" r="260" fill="url(#sunrise)"/>
+  <!-- Back range -->
+  <polygon points="0,560 120,390 250,510 385,340 520,490 600,420 600,900 0,900" fill="#2c445e"/>
+  <polygon points="385,340 438,402 396,412 372,390 342,418" fill="#dceaf5" opacity="0.82"/>
+  <polygon points="120,390 156,435 128,448 92,438" fill="#e6f2fa" opacity="0.72"/>
+  <!-- Foreground dramatic peak -->
+  <polygon points="0,780 185,555 292,462 430,570 600,720 600,900 0,900" fill="#0f1b2b"/>
+  <polygon points="292,462 355,515 316,528 292,505 268,530" fill="#c9e0f2" opacity="0.68"/>
+  <!-- Prayer flags -->
+  <path d="M242,492 Q292,515 344,485" fill="none" stroke="#d0d8e0" stroke-width="1.6"/>
+  <g>
+    <polygon points="256,499 266,502 262,514" fill="#e53953"/>
+    <polygon points="274,504 284,505 280,517" fill="#f5b841"/>
+    <polygon points="296,504 306,502 303,515" fill="#47a7f5"/>
+    <polygon points="316,498 326,494 323,508" fill="#4cd98e"/>
+  </g>
+  <!-- Mountaineer silhouette -->
+  <g transform="translate(268,390)">
+    <circle cx="24" cy="14" r="9" fill="#070d16"/>
+    <path d="M12,24 L36,24 L40,56 L10,56 Z" fill="#070d16"/>
+    <rect x="3" y="25" width="12" height="24" rx="4" fill="#070d16"/>
+    <path d="M14,56 L10,82 L18,82 L24,64 L30,82 L38,82 L34,56 Z" fill="#070d16"/>
+    <line x1="40" y1="28" x2="54" y2="76" stroke="#070d16" stroke-width="2.5"/>
+  </g>
+  <!-- Blowing snow -->
+  <g fill="#f0f7ff" opacity="0.45">
+    <circle cx="110" cy="240" r="2"/><circle cx="205" cy="310" r="1.5"/><circle cx="440" cy="260" r="2.2"/>
+    <circle cx="510" cy="360" r="1.8"/><circle cx="80" cy="440" r="1.6"/><circle cx="470" cy="480" r="2"/>
+  </g>
+  <rect y="640" width="600" height="260" fill="url(#fade)"/>
+</svg>

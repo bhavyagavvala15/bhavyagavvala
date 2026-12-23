@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" width="600" height="900">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2c1d59"/>
+      <stop offset="36%" stop-color="#8b427d"/>
+      <stop offset="68%" stop-color="#f2956d"/>
+      <stop offset="100%" stop-color="#ffd58f"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="50%" cy="66%" r="36%">
+      <stop offset="0%" stop-color="#fff8d6" stop-opacity="0.98"/>
+      <stop offset="48%" stop-color="#ffc266" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#f2956d" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="balloon" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffe7a3"/>
+      <stop offset="48%" stop-color="#d97236"/>
+      <stop offset="100%" stop-color="#69262e"/>
+    </linearGradient>
+    <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1a1026" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#1a1026" stop-opacity="0.88"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="900" fill="url(#sky)"/>
+  <circle cx="300" cy="590" r="240" fill="url(#sun)"/>
+  <!-- Sparkles -->
+  <g fill="#fff6d1" opacity="0.85">
+    <circle cx="88" cy="110" r="2.5"/><circle cx="190" cy="70" r="1.8"/><circle cx="490" cy="96" r="2.6"/>
+    <circle cx="410" cy="150" r="1.6"/><circle cx="520" cy="210" r="2"/><circle cx="110" cy="260" r="2.2"/>
+  </g>
+  <!-- Floating island -->
+  <g transform="translate(385,435)">
+    <polygon points="0,35 160,35 112,135 55,112 22,125" fill="#4f3557"/>
+    <ellipse cx="80" cy="35" rx="84" ry="22" fill="#3a6e63"/>
+    <rect x="66" y="-28" width="28" height="58" fill="#5e3a42"/>
+    <polygon points="56,-26 80,-62 104,-26" fill="#2c2142"/>
+    <rect x="76" y="-12" width="8" height="14" rx="4" fill="#ffe184"/>
+  </g>
+  <!-- Clouds -->
+  <g fill="#ffe8db" opacity="0.82">
+    <ellipse cx="90" cy="720" rx="140" ry="52"/>
+    <ellipse cx="240" cy="760" rx="170" ry="58"/>
+    <ellipse cx="470" cy="725" rx="180" ry="60"/>
+    <ellipse cx="560" cy="650" rx="110" ry="38" opacity="0.65"/>
+    <ellipse cx="70" cy="560" rx="115" ry="32" opacity="0.5"/>
+  </g>
+  <!-- Whimsical airship -->
+  <g transform="translate(105,210)">
+    <ellipse cx="165" cy="110" rx="150" ry="82" fill="url(#balloon)"/>
+    <path d="M15,110 Q165,45 315,110" fill="none" stroke="#ffd98a" stroke-width="4" opacity="0.7"/>
+    <path d="M22,130 Q165,165 308,130" fill="none" stroke="#85302a" stroke-width="4" opacity="0.65"/>
+    <ellipse cx="165" cy="110" rx="150" ry="22" fill="none" stroke="#ffe19e" stroke-width="3" opacity="0.55"/>
+    <!-- Fins -->
+    <polygon points="20,90 -32,58 -12,110" fill="#b84a39"/>
+    <polygon points="20,126 -32,162 -10,120" fill="#8c322c"/>
+    <!-- Ropes -->
+    <line x1="108" y1="184" x2="122" y2="235" stroke="#4a261f" stroke-width="2.5"/>
+    <line x1="222" y1="184" x2="208" y2="235" stroke="#4a261f" stroke-width="2.5"/>
+    <line x1="165" y1="192" x2="165" y2="235" stroke="#4a261f" stroke-width="2.5"/>
+    <!-- Hull -->
+    <path d="M98,235 L234,235 L212,278 L118,278 Z" fill="#4f2920"/>
+    <!-- Glowing lanterns -->
+    <circle cx="132" cy="254" r="6" fill="#ffef9e"/>
+    <circle cx="165" cy="254" r="6" fill="#ffef9e"/>
+    <circle cx="198" cy="254" r="6" fill="#ffef9e"/>
+    <!-- Propeller -->
+    <rect x="86" y="246" width="12" height="10" fill="#d9a441"/>
+    <ellipse cx="82" cy="251" rx="4" ry="24" fill="#ffe1a6" opacity="0.8"/>
+  </g>
+  <rect y="640" width="600" height="260" fill="url(#fade)"/>
+</svg>

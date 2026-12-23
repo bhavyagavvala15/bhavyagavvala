@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}My Bookings — Movie Magic{% endblock %}
+
+{% block content %}
+<div class="container">
+  <section class="section" style="margin-top: 26px;">
+    <div class="section-header">
+      <div>
+        <h1 class="section-title" style="font-size: 1.9rem;">My Bookings & E-Tickets</h1>
+        <p class="section-subtitle">View confirmed passes, print tickets with QR codes, or cancel seats to release them immediately.</p>
+      </div>
+      <a class="btn btn-primary" href="{{ url_for('index') }}">+ Book Another Show</a>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" type="button" data-booking-tab="all">All Bookings</button>
+      <button class="tab-btn" type="button" data-booking-tab="CONFIRMED">Confirmed</button>
+      <button class="tab-btn" type="button" data-booking-tab="CANCELLED">Cancelled</button>
+    </div>
+
+    <div class="ticket-list" id="bookingsList">
+      <div class="empty-state">Loading your bookings...</div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    if (window.MovieMagic && MovieMagic.initMyBookingsPage) {
+      MovieMagic.initMyBookingsPage();
+    }
+  });
+</script>
+{% endblock %}

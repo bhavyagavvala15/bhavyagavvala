@@ -1,0 +1,25 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+
+# Environment & secrets
+.env
+*.pem
+*.key
+
+# Local demo runtime data (keep template or regenerate on start)
+instance/demo_data.json
+instance/*.tmp
+instance/local_test_*.json
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

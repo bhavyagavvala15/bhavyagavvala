@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" width="600" height="900">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#060914"/>
+      <stop offset="50%" stop-color="#14223b"/>
+      <stop offset="100%" stop-color="#070a12"/>
+    </linearGradient>
+    <radialGradient id="moonGlow" cx="72%" cy="22%" r="36%">
+      <stop offset="0%" stop-color="#d6e8ff" stop-opacity="0.88"/>
+      <stop offset="35%" stop-color="#5c84b8" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#060914" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="winGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffdd80" stop-opacity="0.95"/>
+      <stop offset="45%" stop-color="#e3822e" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#e3822e" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#05070e" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#05070e" stop-opacity="0.95"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="900" fill="url(#sky)"/>
+  <circle cx="430" cy="200" r="220" fill="url(#moonGlow)"/>
+  <circle cx="430" cy="200" r="56" fill="#e6f0ff"/>
+  <!-- Victorian Manor -->
+  <g transform="translate(115,285)" fill="#0c111d">
+    <rect x="40" y="135" width="290" height="230"/>
+    <!-- Left spire -->
+    <rect x="20" y="80" width="76" height="285"/>
+    <polygon points="10,82 58,-28 106,82"/>
+    <!-- Right spire -->
+    <rect x="275" y="105" width="70" height="260"/>
+    <polygon points="265,108 310,18 355,108"/>
+    <!-- Center gable -->
+    <polygon points="120,136 185,48 250,136"/>
+    <!-- Chimneys -->
+    <rect x="112" y="70" width="16" height="58"/>
+    <rect x="242" y="76" width="16" height="52"/>
+    <!-- Warm glowing window -->
+    <circle cx="58" cy="148" r="58" fill="url(#winGlow)"/>
+    <rect x="46" y="128" width="24" height="40" rx="12" fill="#ffe085"/>
+    <rect x="172" y="182" width="26" height="36" rx="13" fill="#ffcf70" opacity="0.55"/>
+    <path d="M164,365 L164,295 Q185,268 206,295 L206,365 Z" fill="#05070c"/>
+  </g>
+  <!-- Gnarled tree branches -->
+  <path d="M0,740 Q70,580 35,440 Q95,520 128,450 Q105,595 165,695 L0,790 Z" fill="#05070d"/>
+  <path d="M600,720 Q530,560 568,420 Q510,505 478,430 Q500,590 445,680 L600,790 Z" fill="#05070d"/>
+  <!-- Mist layer -->
+  <ellipse cx="300" cy="645" rx="340" ry="62" fill="#7aa0cc" opacity="0.18"/>
+  <ellipse cx="180" cy="690" rx="220" ry="44" fill="#90b4db" opacity="0.14"/>
+  <!-- Iron gate foreground -->
+  <path d="M0,695 Q300,665 600,695 L600,900 L0,900 Z" fill="#05070d"/>
+  <rect y="640" width="600" height="260" fill="url(#fade)"/>
+</svg>

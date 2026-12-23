@@ -1,0 +1,14 @@
+.git/
+.github/
+.venv/
+.vscode/
+.idea/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.log
+instance/

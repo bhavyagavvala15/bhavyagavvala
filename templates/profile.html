@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}My Profile — Movie Magic{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 760px;">
+  <section class="section" style="margin-top: 28px;">
+    <h1 class="section-title" style="font-size: 1.9rem; margin-bottom: 6px;">Account Profile</h1>
+    <p class="section-subtitle" style="margin-bottom: 22px;">Manage your city preference and Amazon SNS notification settings.</p>
+
+    <div class="card">
+      <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 22px; padding-bottom: 18px; border-bottom: 1px solid var(--border);">
+        <div class="user-avatar" style="width: 58px; height: 58px; font-size: 1.4rem;">{{ current_user.name[0]|upper }}</div>
+        <div>
+          <strong style="font-size: 1.2rem; display: block;">{{ current_user.name }}</strong>
+          <span style="color: var(--text-muted); font-size: 0.9rem;">{{ current_user.email }}</span>
+          <span class="chip gold" style="margin-left: 8px; text-transform: uppercase;">{{ current_user.role }}</span>
+        </div>
+      </div>
+
+      <form id="profileForm">
+        <div class="form-grid-2">
+          <div class="form-group">
+            <label class="form-label" for="profName">Full Name</label>
+            <input class="input" type="text" id="profName" value="{{ current_user.name }}" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="profPhone">Phone Number</label>
+            <input class="input" type="tel" id="profPhone" value="{{ current_user.phone }}" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="profCity">Default City</label>
+          <select class="select" id="profCity">
+            {% for city in cities %}
+            <option value="{{ city }}" {% if current_user.city == city %}selected{% endif %}>{{ city }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <label style="display: flex; align-items: center; gap: 10px; font-size: 0.9rem; color: #cfd8ea; margin: 14px 0 20px; cursor: pointer;">
+          <input type="checkbox" id="profSns" {% if current_user.sns_subscribed %}checked{% endif %} />
+          Receive instant booking confirmations & cancellation notices via {{ 'Amazon SNS' if sns_mode == 'aws' else 'Simulated SNS (Local)' }}
+        </label>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <button class="btn btn-primary" type="submit">Save Changes</button>
+          <a class="btn btn-ghost" href="{{ url_for('bookings_page') }}">View My Bookings</a>
+          {% if current_user.role == 'admin' %}
+          <a class="btn btn-gold" href="{{ url_for('admin_page') }}">Open Admin Console</a>
+          {% endif %}
+        </div>
+      </form>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    if (window.MovieMagic && MovieMagic.initProfilePage) {
+      MovieMagic.initProfilePage();
+    }
+  });
+</script>
+{% endblock %}

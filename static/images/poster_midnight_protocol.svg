@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" width="600" height="900">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#05060f"/>
+      <stop offset="48%" stop-color="#11162e"/>
+      <stop offset="100%" stop-color="#070812"/>
+    </linearGradient>
+    <radialGradient id="cyanGlow" cx="22%" cy="46%" r="48%">
+      <stop offset="0%" stop-color="#00e5ff" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#00e5ff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="redGlow" cx="78%" cy="42%" r="46%">
+      <stop offset="0%" stop-color="#ff2e55" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#ff2e55" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#05060d" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#05060d" stop-opacity="0.94"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="900" fill="url(#bg)"/>
+  <rect width="600" height="900" fill="url(#cyanGlow)"/>
+  <rect width="600" height="900" fill="url(#redGlow)"/>
+  <!-- Futuristic skyline -->
+  <g fill="#0a0e1d">
+    <rect x="0" y="340" width="76" height="460"/>
+    <rect x="65" y="250" width="64" height="550"/>
+    <rect x="120" y="390" width="70" height="410"/>
+    <rect x="180" y="210" width="84" height="590"/>
+    <rect x="255" y="320" width="68" height="480"/>
+    <rect x="318" y="185" width="90" height="615"/>
+    <rect x="400" y="290" width="78" height="510"/>
+    <rect x="470" y="230" width="72" height="570"/>
+    <rect x="530" y="345" width="70" height="455"/>
+  </g>
+  <!-- Neon vertical strips -->
+  <rect x="92" y="275" width="4" height="190" fill="#00e5ff" opacity="0.85"/>
+  <rect x="218" y="235" width="5" height="240" fill="#00e5ff" opacity="0.65"/>
+  <rect x="358" y="205" width="5" height="260" fill="#ff335c" opacity="0.85"/>
+  <rect x="498" y="255" width="4" height="210" fill="#ff335c" opacity="0.72"/>
+  <rect x="135" y="425" width="42" height="10" rx="2" fill="#00e5ff" opacity="0.7"/>
+  <rect x="415" y="340" width="46" height="12" rx="2" fill="#ff335c" opacity="0.8"/>
+  <!-- Lit windows -->
+  <g fill="#6ff5ff" opacity="0.35">
+    <rect x="22" y="370" width="12" height="6"/><rect x="44" y="390" width="10" height="6"/><rect x="26" y="430" width="16" height="5"/>
+    <rect x="196" y="260" width="12" height="6"/><rect x="234" y="290" width="14" height="6"/><rect x="196" y="330" width="16" height="6"/>
+  </g>
+  <g fill="#ff6b86" opacity="0.4">
+    <rect x="332" y="240" width="14" height="6"/><rect x="372" y="280" width="16" height="6"/><rect x="336" y="360" width="12" height="6"/>
+    <rect x="480" y="290" width="10" height="6"/><rect x="514" y="325" width="14" height="6"/><rect x="548" y="390" width="18" height="5"/>
+  </g>
+  <!-- Rain streaks -->
+  <g stroke="#b8ecff" stroke-width="1.2" opacity="0.24">
+    <line x1="80" y1="20" x2="20" y2="210"/><line x1="170" y1="0" x2="90" y2="260"/><line x1="280" y1="40" x2="195" y2="320"/>
+    <line x1="390" y1="10" x2="310" y2="280"/><line x1="480" y1="50" x2="395" y2="330"/><line x1="560" y1="30" x2="480" y2="290"/>
+    <line x1="130" y1="290" x2="40" y2="570"/><line x1="310" y1="280" x2="225" y2="560"/><line x1="510" y1="310" x2="425" y2="580"/>
+  </g>
+  <!-- Rooftop ledge -->
+  <polygon points="0,715 160,655 440,655 600,720 600,900 0,900" fill="#090b16"/>
+  <line x1="160" y1="655" x2="440" y2="655" stroke="#00e5ff" stroke-width="2" opacity="0.5"/>
+  <!-- Wet reflections -->
+  <rect x="195" y="685" width="60" height="6" rx="3" fill="#00e5ff" opacity="0.25"/>
+  <rect x="340" y="695" width="75" height="6" rx="3" fill="#ff335c" opacity="0.28"/>
+  <!-- Trench-coat detective silhouette -->
+  <g transform="translate(262,480)">
+    <circle cx="38" cy="28" r="19" fill="#06070e"/>
+    <path d="M12,24 Q38,8 64,24 L56,28 Q38,21 20,28 Z" fill="#06070e"/>
+    <path d="M14,50 L62,50 L74,178 L4,178 Z" fill="#06070e"/>
+    <path d="M14,50 L38,68 L62,50" fill="none" stroke="#00e5ff" stroke-width="2.5" opacity="0.7"/>
+    <path d="M62,50 L74,178" fill="none" stroke="#ff335c" stroke-width="3" opacity="0.75"/>
+    <path d="M14,50 L4,178" fill="none" stroke="#00e5ff" stroke-width="2.5" opacity="0.65"/>
+  </g>
+  <rect y="640" width="600" height="260" fill="url(#fade)"/>
+</svg>

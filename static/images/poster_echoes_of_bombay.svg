@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" width="600" height="900">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1c1124"/>
+      <stop offset="38%" stop-color="#5e2742"/>
+      <stop offset="68%" stop-color="#c96b4d"/>
+      <stop offset="100%" stop-color="#1b0e19"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="62%" r="48%">
+      <stop offset="0%" stop-color="#ffd580" stop-opacity="0.72"/>
+      <stop offset="55%" stop-color="#e37c54" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#1c1124" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#120812" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#120812" stop-opacity="0.93"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="900" fill="url(#sky)"/>
+  <circle cx="300" cy="545" r="280" fill="url(#glow)"/>
+  <!-- Art Deco sea skyline -->
+  <g fill="#2b1422">
+    <rect x="0" y="420" width="90" height="190"/>
+    <rect x="90" y="385" width="76" height="225"/>
+    <rect x="166" y="445" width="84" height="165"/>
+    <rect x="355" y="430" width="95" height="180"/>
+    <rect x="450" y="395" width="75" height="215"/>
+    <rect x="525" y="440" width="75" height="170"/>
+  </g>
+  <!-- Sea horizon shimmer -->
+  <rect y="575" width="600" height="110" fill="#2e1928"/>
+  <g fill="#ffcf75" opacity="0.45">
+    <rect x="230" y="592" width="140" height="4" rx="2"/>
+    <rect x="260" y="610" width="92" height="3" rx="1.5"/>
+    <rect x="210" y="628" width="180" height="4" rx="2"/>
+    <rect x="280" y="646" width="68" height="3" rx="1.5"/>
+  </g>
+  <!-- Vintage promenade -->
+  <rect y="665" width="600" height="235" fill="#170b15"/>
+  <!-- Overhead string lights -->
+  <path d="M-10,175 Q300,340 610,175" fill="none" stroke="#ffdba3" stroke-width="2" opacity="0.65"/>
+  <path d="M-10,275 Q300,420 610,275" fill="none" stroke="#ffdba3" stroke-width="1.6" opacity="0.5"/>
+  <g fill="#ffe49e">
+    <circle cx="55" cy="206" r="6"/><circle cx="135" cy="236" r="7"/><circle cx="215" cy="254" r="6"/>
+    <circle cx="300" cy="258" r="8"/><circle cx="385" cy="254" r="6"/><circle cx="465" cy="236" r="7"/><circle cx="545" cy="206" r="6"/>
+    <circle cx="95" cy="316" r="5"/><circle cx="195" cy="340" r="6"/><circle cx="300" cy="347" r="6"/><circle cx="405" cy="340" r="6"/><circle cx="505" cy="316" r="5"/>
+  </g>
+  <!-- Warm bokeh -->
+  <g fill="#ffc86b" opacity="0.16">
+    <circle cx="92" cy="140" r="34"/><circle cx="505" cy="175" r="46"/><circle cx="185" cy="480" r="28"/><circle cx="445" cy="495" r="36"/>
+  </g>
+  <!-- Couple silhouette under warm umbrella -->
+  <g transform="translate(212,480)">
+    <path d="M22,68 Q88,-16 154,68 Z" fill="#120811"/>
+    <line x1="88" y1="68" x2="88" y2="178" stroke="#120811" stroke-width="4"/>
+    <!-- Left figure -->
+    <circle cx="62" cy="94" r="15" fill="#120811"/>
+    <path d="M40,115 Q62,106 82,115 L86,210 L36,210 Z" fill="#120811"/>
+    <!-- Right figure -->
+    <circle cx="110" cy="100" r="14" fill="#120811"/>
+    <path d="M90,120 Q110,112 132,122 L144,210 L82,210 Z" fill="#120811"/>
+  </g>
+  <!-- Street lamp reflection -->
+  <rect x="48" y="420" width="8" height="270" fill="#120811"/>
+  <circle cx="52" cy="414" r="22" fill="#ffe194" opacity="0.88"/>
+  <circle cx="52" cy="414" r="62" fill="#ffbe55" opacity="0.24"/>
+  <rect y="640" width="600" height="260" fill="url(#fade)"/>
+</svg>

@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Admin Console — Movie Magic{% endblock %}
+
+{% block content %}
+<div class="container">
+  <section class="section" style="margin-top: 26px;">
+    <div class="section-header">
+      <div>
+        <h1 class="section-title" style="font-size: 1.9rem;">Operations & Admin Console</h1>
+        <p class="section-subtitle">Manage movies, schedule shows, review customer bookings, and monitor SNS delivery logs.</p>
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <button class="btn btn-primary" type="button" id="openAddMovieBtn">+ Add Movie</button>
+        <button class="btn btn-gold" type="button" id="openAddShowBtn">+ Schedule Show</button>
+      </div>
+    </div>
+
+    <div class="kpi-grid" id="adminKpis">
+      <div class="kpi-card"><span>Total Revenue</span><strong>—</strong></div>
+      <div class="kpi-card"><span>Confirmed Bookings</span><strong>—</strong></div>
+      <div class="kpi-card"><span>Tickets Sold</span><strong>—</strong></div>
+      <div class="kpi-card"><span>Avg Occupancy</span><strong>—</strong></div>
+      <div class="kpi-card"><span>SNS Alerts Sent</span><strong>—</strong></div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" type="button" data-admin-tab="movies">Movies</button>
+      <button class="tab-btn" type="button" data-admin-tab="shows">Shows</button>
+      <button class="tab-btn" type="button" data-admin-tab="bookings">All Bookings</button>
+      <button class="tab-btn" type="button" data-admin-tab="notifications">SNS Logs</button>
+    </div>
+
+    <div id="adminTabMovies">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Movie</th>
+              <th>Genre / Lang</th>
+              <th>Duration</th>
+              <th>Rating</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="adminMoviesTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="adminTabShows" class="hidden">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Show ID</th>
+              <th>Movie</th>
+              <th>Theatre / City</th>
+              <th>Date & Time</th>
+              <th>Format</th>
+              <th>Occupancy</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="adminShowsTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="adminTabBookings" class="hidden">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Booking ID</th>
+              <th>Customer</th>
+              <th>Movie & Theatre</th>
+              <th>Show</th>
+              <th>Seats</th>
+              <th>Amount</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="adminBookingsTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="adminTabNotifications" class="hidden">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Event</th>
+              <th>Recipient</th>
+              <th>Subject</th>
+              <th>Channel</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="adminNotificationsTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    if (window.MovieMagic && MovieMagic.initAdminPage) {
+      MovieMagic.initAdminPage();
+    }
+  });
+</script>
+{% endblock %}
