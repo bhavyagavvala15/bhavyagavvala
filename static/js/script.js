@@ -83,10 +83,10 @@
     }
 
     const menuButton = document.getElementById("mobileMenuBtn");
-    const navLinks = document.getElementById("navLinks");
-    if (menuButton && navLinks) {
+    const navbar = document.getElementById("navbar");
+    if (menuButton && navbar) {
       menuButton.addEventListener("click", function () {
-        navLinks.classList.toggle("open");
+        navbar.classList.toggle("mobile-open");
       });
     }
 
