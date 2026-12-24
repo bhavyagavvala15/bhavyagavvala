@@ -175,9 +175,9 @@
           const haystack = [movie.title, movie.genre, movie.language, movie.director, (movie.cast || []).join(" ")].join(" ").toLowerCase();
           return (movie.status === "now_showing") &&
             (!query || haystack.includes(query)) &&
-            (!genre || genre === "all genres" || movie.genre.toLowerCase() === genre) &&
-            (!language || language === "all languages" || movie.language.toLowerCase() === language) &&
-            (!fmt || fmt === "all formats" || (movie.formats || []).some(function (item) { return item.toLowerCase() === fmt; }));
+            (!genre || genre === "all" || movie.genre.toLowerCase() === genre) &&
+            (!language || language === "all" || movie.language.toLowerCase() === language) &&
+            (!fmt || fmt === "all" || (movie.formats || []).some(function (item) { return item.toLowerCase() === fmt; }));
         });
         grid.innerHTML = filtered.map(movieCard).join("") || '<div class="empty-state">No movies match your filters.</div>';
         document.getElementById("resultCountChip").textContent = filtered.length + " Movies";
@@ -190,9 +190,9 @@
       const clear = document.getElementById("clearFiltersBtn");
       if (clear) clear.addEventListener("click", function () {
         document.getElementById("movieSearch").value = "";
-        document.getElementById("genreFilter").value = "All Genres";
-        document.getElementById("languageFilter").value = "All Languages";
-        document.getElementById("formatFilter").value = "All Formats";
+        document.getElementById("genreFilter").value = "all";
+        document.getElementById("languageFilter").value = "all";
+        document.getElementById("formatFilter").value = "all";
         filterMovies();
       });
       filterMovies();
