@@ -1580,6 +1580,28 @@ tr:hover td {
   .filter-panel {
     grid-template-columns: 1fr;
   }
+
+  @media (max-width: 480px) {
+    .nav-inner {
+      gap: 6px;
+    }
+    .nav-actions {
+      gap: 6px;
+    }
+    .city-select-wrap {
+      padding: 4px 6px;
+    }
+    .city-select-wrap select {
+      max-width: 72px;
+      font-size: 0.75rem;
+    }
+    .nav-actions .btn-sm {
+      padding: 6px 8px;
+    }
+    .brand {
+      font-size: 0.95rem;
+    }
+  }
   .detail-hero {
     grid-template-columns: 1fr;
     padding: 22px;
