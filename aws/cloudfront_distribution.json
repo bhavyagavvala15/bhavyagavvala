@@ -66,10 +66,12 @@
     "Compress": true,
     "TrustedSigners": {
       "Enabled": false,
+      "Quantity": 0,
       "Items": []
     },
     "TrustedKeyGroups": {
       "Enabled": false,
+      "Quantity": 0,
       "Items": []
     },
     "FieldLevelEncryptionId": ""

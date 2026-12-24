@@ -23,7 +23,7 @@ ensure_role() {
   else
     aws iam create-role \
       --role-name "${role_name}" \
-      --assume-role-policy-document "file://${trust_policy}" >/dev/null
+      --assume-role-policy-document "$(cat "${trust_policy}")" >/dev/null
     aws iam wait role-exists --role-name "${role_name}"
     echo "  Created role ${role_name}."
   fi
@@ -38,6 +38,9 @@ ensure_role "aws-elasticbeanstalk-ec2-role" "${SCRIPT_DIR}/eb_instance_trust_pol
 aws iam attach-role-policy \
   --role-name "aws-elasticbeanstalk-ec2-role" \
   --policy-arn "arn:aws:iam::aws:policy/AWSElasticBeanstalkWebTier"
+aws iam attach-role-policy \
+  --role-name "aws-elasticbeanstalk-ec2-role" \
+  --policy-arn "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
 
 sed "s/<ACCOUNT_ID>/${ACCOUNT_ID}/g" "${SCRIPT_DIR}/iam_policy.json" > "${POLICY_TMP}"
 POLICY_NAME="MovieMagic-InstancePolicy"
@@ -45,12 +48,24 @@ POLICY_ARN="$(aws iam list-policies --scope Local --query "Policies[?PolicyName=
 if [[ "${POLICY_ARN}" == "None" || -z "${POLICY_ARN}" ]]; then
   POLICY_ARN="$(aws iam create-policy \
     --policy-name "${POLICY_NAME}" \
-    --policy-document "file://${POLICY_TMP}" \
+    --policy-document "$(cat "${POLICY_TMP}")" \
     --query Policy.Arn --output text)"
 else
+  VERSION_COUNT="$(aws iam list-policy-versions \
+    --policy-arn "${POLICY_ARN}" \
+    --query 'length(Versions)' --output text)"
+  if [[ "${VERSION_COUNT}" -ge 5 ]]; then
+    OLDEST_VERSION="$(aws iam list-policy-versions \
+      --policy-arn "${POLICY_ARN}" \
+      --query 'sort_by(Versions[?IsDefaultVersion==`false`], &CreateDate)[0].VersionId' \
+      --output text)"
+    aws iam delete-policy-version \
+      --policy-arn "${POLICY_ARN}" \
+      --version-id "${OLDEST_VERSION}"
+  fi
   aws iam create-policy-version \
     --policy-arn "${POLICY_ARN}" \
-    --policy-document "file://${POLICY_TMP}" \
+    --policy-document "$(cat "${POLICY_TMP}")" \
     --set-as-default >/dev/null
 fi
 aws iam attach-role-policy \

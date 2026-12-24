@@ -11,6 +11,10 @@ $AwsExe = (Get-Command aws).Source
 $EbExe = Join-Path $RepoRoot ".venv\Scripts\eb.exe"
 $BashExe = "C:\Users\prani\AppData\Local\Programs\Git\bin\bash.exe"
 $CloudFrontTemplate = Join-Path $PSScriptRoot "cloudfront_distribution.json"
+$GitCmdDir = "C:\Users\prani\AppData\Local\Programs\Git\cmd"
+if (Test-Path (Join-Path $GitCmdDir "git.exe")) {
+    $env:PATH = "$GitCmdDir;$env:PATH"
+}
 
 function Invoke-Aws {
     param([Parameter(ValueFromRemainingArguments = $true)][string[]]$Arguments)
@@ -84,9 +88,14 @@ if ($LASTEXITCODE -ne 0) {
     throw "Elastic Beanstalk deployment failed."
 }
 
-$SecretKey = [Convert]::ToBase64String(
-    [Security.Cryptography.RandomNumberGenerator]::GetBytes(32)
-)
+$SecretKeyBytes = New-Object byte[] 32
+$RandomGenerator = [Security.Cryptography.RandomNumberGenerator]::Create()
+try {
+    $RandomGenerator.GetBytes($SecretKeyBytes)
+} finally {
+    $RandomGenerator.Dispose()
+}
+$SecretKey = [Convert]::ToBase64String($SecretKeyBytes)
 $EnvironmentOptions = @{
     EnvironmentName = $EnvironmentName
     OptionSettings = @(
